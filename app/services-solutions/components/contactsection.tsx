@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
+
 
 export default function Contact() {
   return (
@@ -217,12 +219,10 @@ export default function Contact() {
               ></textarea>
             </div>
 
-            <button
+            <Link href="/help-support"
               type="button"
-              className="mt-4 w-56 h-14 self-start bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm"
-            >
-              Start Your Project
-            </button>
+              className="mt-4 w-56 h-14 self-start bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm flex items-center justify-center"
+            >Start Your Project</Link>
           </form>
         </div>
 

@@ -1,4 +1,6 @@
 import React from 'react';
+import Link from "next/link";
+
 
 export default function CareersPage() {
   return (
@@ -14,9 +16,7 @@ export default function CareersPage() {
             At Zoiko Digital, every role is a platform for global impact. Whether you're a student, innovator, or seasoned leader, your career here shapes industries and communities worldwide.
           </p>
           <div className="flex flex-col sm:flex-row justify-center items-center gap-4 max-w-md mx-auto sm:max-w-none">
-            <button className="w-full sm:w-56 bg-white hover:bg-teal-50 text-teal-800 font-semibold py-4 rounded-full shadow-lg transition">
-              Search Careers
-            </button>
+            <Link href="/carrers" className="w-full sm:w-56 bg-white hover:bg-teal-50 text-teal-800 font-semibold py-4 rounded-full shadow-lg transition flex items-center justify-center">Search Careers</Link>
             <button className="w-full sm:w-56 border-2 border-white hover:bg-white/10 text-white font-semibold py-4 rounded-full transition">
               Why Join Zoiko
             </button>
@@ -118,9 +118,7 @@ export default function CareersPage() {
                 </select>
               </div>
               <div>
-                <button className="w-full bg-sky-900 hover:bg-sky-950 dark:bg-teal-700 dark:hover:bg-teal-800 text-white font-semibold py-3 rounded-lg text-sm transition">
-                  Search Jobs
-                </button>
+                <Link href="/carrers" className="w-full bg-sky-900 hover:bg-sky-950 dark:bg-teal-700 dark:hover:bg-teal-800 text-white font-semibold py-3 rounded-lg text-sm transition flex items-center justify-center">Search Jobs</Link>
               </div>
             </div>
 
@@ -157,9 +155,7 @@ export default function CareersPage() {
                   <span className="bg-sky-50 dark:bg-gray-900 text-sky-900 dark:text-teal-400 text-xs font-medium px-3 py-1 rounded-full">Compliance</span>
                   <span className="bg-sky-50 dark:bg-gray-900 text-sky-900 dark:text-teal-400 text-xs font-medium px-3 py-1 rounded-full">Remote</span>
                 </div>
-                <button className="bg-sky-900 hover:bg-sky-950 dark:bg-teal-700 dark:hover:bg-teal-800 text-white font-semibold px-6 py-2.5 rounded-lg text-sm transition w-full sm:w-auto">
-                  Apply Now
-                </button>
+                <Link href="/carrers" className="bg-sky-900 hover:bg-sky-950 dark:bg-teal-700 dark:hover:bg-teal-800 text-white font-semibold px-6 py-2.5 rounded-lg text-sm transition w-full sm:w-auto flex items-center justify-center">Apply Now</Link>
               </div>
             </div>
 
@@ -181,9 +177,7 @@ export default function CareersPage() {
                   <span className="bg-sky-50 dark:bg-gray-900 text-sky-900 dark:text-teal-400 text-xs font-medium px-3 py-1 rounded-full">Product</span>
                   <span className="bg-sky-50 dark:bg-gray-900 text-sky-900 dark:text-teal-400 text-xs font-medium px-3 py-1 rounded-full">Hybrid</span>
                 </div>
-                <button className="bg-sky-900 hover:bg-sky-950 dark:bg-teal-700 dark:hover:bg-teal-800 text-white font-semibold px-6 py-2.5 rounded-lg text-sm transition w-full sm:w-auto">
-                  Apply Now
-                </button>
+                <Link href="/carrers" className="bg-sky-900 hover:bg-sky-950 dark:bg-teal-700 dark:hover:bg-teal-800 text-white font-semibold px-6 py-2.5 rounded-lg text-sm transition w-full sm:w-auto flex items-center justify-center">Apply Now</Link>
               </div>
             </div>
 
@@ -205,9 +199,7 @@ export default function CareersPage() {
                   <span className="bg-sky-50 dark:bg-gray-900 text-sky-900 dark:text-teal-400 text-xs font-medium px-3 py-1 rounded-full">Architecture</span>
                   <span className="bg-sky-50 dark:bg-gray-900 text-sky-900 dark:text-teal-400 text-xs font-medium px-3 py-1 rounded-full">Enterprise</span>
                 </div>
-                <button className="bg-sky-900 hover:bg-sky-950 dark:bg-teal-700 dark:hover:bg-teal-800 text-white font-semibold px-6 py-2.5 rounded-lg text-sm transition w-full sm:w-auto">
-                  Apply Now
-                </button>
+                <Link href="/carrers" className="bg-sky-900 hover:bg-sky-950 dark:bg-teal-700 dark:hover:bg-teal-800 text-white font-semibold px-6 py-2.5 rounded-lg text-sm transition w-full sm:w-auto flex items-center justify-center">Apply Now</Link>
               </div>
             </div>
 
@@ -498,9 +490,7 @@ export default function CareersPage() {
                 <textarea className="w-full h-28 p-4 bg-neutral-100 dark:bg-gray-900 rounded-lg border border-stone-300 dark:border-gray-700 resize-none focus:outline-none focus:ring-2 focus:ring-sky-900 dark:focus:ring-teal-500 focus:border-transparent transition-all text-zinc-800 dark:text-white placeholder-neutral-400 dark:placeholder-gray-500" placeholder="Tell us about your project requirements, timeline, and objectives..."></textarea>
               </div>
 
-              <button type="button" className="mt-4 w-full sm:w-56 h-14 bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm">
-                Start Your Project
-              </button>
+              <Link href="/help-support" type="button" className="mt-4 w-full sm:w-56 h-14 bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm flex items-center justify-center">Start Your Project</Link>
             </form>
           </div>
 

@@ -1,4 +1,6 @@
 import React from 'react';
+import Link from "next/link";
+
 
 export default function EcommerceDevelopmentPage() {
   return (
@@ -19,9 +21,7 @@ export default function EcommerceDevelopmentPage() {
             High-converting online stores — custom or headless — with secure checkout, fast pages, and the integrations your business runs on.
           </p>
           <div className="mt-8 flex gap-4">
-            <button className="px-6 py-3 bg-[#4F46E5] md:bg-fuchsia-700 hover:bg-fuchsia-800 transition rounded-xl text-white font-bold">
-              Start selling
-            </button>
+            <Link href="/services-solutions" className="px-6 py-3 bg-[#4F46E5] md:bg-fuchsia-700 hover:bg-fuchsia-800 transition rounded-xl text-white font-bold flex items-center justify-center">Start selling</Link>
             <button className="px-6 py-3 rounded-xl border border-gray-200 text-zinc-900 hover:bg-gray-50 transition font-bold">
               How we work
             </button>

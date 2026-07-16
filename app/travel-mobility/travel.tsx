@@ -1,5 +1,7 @@
 "use client";
 import React from "react";
+import Link from "next/link";
+
 
 interface ChallengeCard {
   title: string;
@@ -462,12 +464,10 @@ export default function TravelMobilitySolutionsHub() {
                 ></textarea>
               </div>
 
-              <button
+              <Link href="/help-support"
                 type="button"
-                className="mt-4 w-56 h-14 self-start bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 hover:from-indigo-900 hover:via-teal-800 hover:to-teal-500 text-white text-base font-semibold    rounded-xl transition-all cursor-pointer"
-              >
-                Start Your Project
-              </button>
+                className="mt-4 w-56 h-14 self-start bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 hover:from-indigo-900 hover:via-teal-800 hover:to-teal-500 text-white text-base font-semibold    rounded-xl transition-all cursor-pointer flex items-center justify-center"
+              >Start Your Project</Link>
             </form>
           </div>
 

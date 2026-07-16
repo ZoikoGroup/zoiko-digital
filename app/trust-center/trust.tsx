@@ -1,5 +1,7 @@
 "use client";
 import React from 'react';
+import Link from "next/link";
+
 
 export default function ZoikoTrustCenter() {
   return (
@@ -254,9 +256,7 @@ export default function ZoikoTrustCenter() {
             <div className="space-y-2 pt-2">
               <h4 className="text-lg font-bold text-sky-950 dark:text-gray-200">Bring Your Own Key (BYOK)</h4>
               <p className="text-slate-500 dark:text-gray-400 text-sm pb-2">Complete control over encryption keys</p>
-              <button className="px-4 py-2 border border-sky-900 dark:border-teal-500 text-sky-900 dark:text-teal-400 hover:bg-sky-50 dark:hover:bg-gray-800 text-sm font-semibold rounded-md transition-colors">
-                Learn More
-              </button>
+              <Link href="/about" className="px-4 py-2 border border-sky-900 dark:border-teal-500 text-sky-900 dark:text-teal-400 hover:bg-sky-50 dark:hover:bg-gray-800 text-sm font-semibold rounded-md transition-colors flex items-center justify-center">Learn More</Link>
             </div>
 
             <div className="pt-4 border-t border-slate-200 dark:border-gray-700">
@@ -542,12 +542,10 @@ export default function ZoikoTrustCenter() {
                 ></textarea>
               </div>
 
-              <button
+              <Link href="/help-support"
                 type="button"
-                className="mt-4 w-56 h-14 self-start bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm"
-              >
-                Start Your Project
-              </button>
+                className="mt-4 w-56 h-14 self-start bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm flex items-center justify-center"
+              >Start Your Project</Link>
             </form>
           </div>
 

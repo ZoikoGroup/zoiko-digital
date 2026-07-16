@@ -15,9 +15,7 @@ export default function AboutUsPage() {
           <p className="text-white/90 text-lg md:text-xl font-normal leading-8 max-w-3xl">
             World-class digital ecosystems that transform how businesses grow, connect, and lead across five continents
           </p>
-          <button className="mt-6 px-8 py-4 bg-white rounded-[50px] shadow-[0px_4px_20px_0px_rgba(144,80,159,0.30)] text-[#0f766e] text-base font-bold font-['Inter'] hover:bg-teal-50 transition-colors w-72 h-14 flex items-center justify-center">
-            Start Your Digital Journey
-          </button>
+          <Link href="/services-solutions" className="mt-6 px-8 py-4 bg-white rounded-[50px] shadow-[0px_4px_20px_0px_rgba(144,80,159,0.30)] text-[#0f766e] text-base font-bold font-['Inter'] hover:bg-teal-50 transition-colors w-72 h-14 flex items-center justify-center">Start Your Digital Journey</Link>
         </div>
       </section>
 
@@ -399,12 +397,10 @@ export default function AboutUsPage() {
               ></textarea>
             </div>
 
-            <button
+            <Link href="/help-support"
               type="button"
-              className="mt-4 w-56 h-14 self-start bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm"
-            >
-              Start Your Project
-            </button>
+              className="mt-4 w-56 h-14 self-start bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm flex items-center justify-center"
+            >Start Your Project</Link>
           </form>
         </div>
 

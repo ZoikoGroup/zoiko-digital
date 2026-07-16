@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import React  from 'react';
+import Link from "next/link";
+
 
 export default function WebAppDevelopmentPage() {
    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -259,9 +261,7 @@ export default function WebAppDevelopmentPage() {
           </p>
 
           <div className="pt-10 flex justify-center">
-            <button className="w-56 h-12 bg-teal-700 text-white font-bold text-base rounded-lg transition-colors inline-flex items-center justify-center">
-              Read Full Case Study
-            </button>
+            <Link href="/case-studies" className="w-56 h-12 bg-teal-700 text-white font-bold text-base rounded-lg transition-colors inline-flex items-center justify-center">Read Full Case Study</Link>
           </div>
         </div>
       </section>
@@ -608,12 +608,10 @@ export default function WebAppDevelopmentPage() {
                 ></textarea>
               </div>
 
-              <button
+              <Link href="/help-support"
                 type="button"
-                className="mt-4 w-56 h-14 self-start bg-gradient-to-r from-fuchsia-700 to-sky-900 hover:from-fuchsia-800 hover:to-sky-950 text-white text-base font-semibold    rounded-xl transition-all"
-              >
-                Start Your Project
-              </button>
+                className="mt-4 w-56 h-14 self-start bg-gradient-to-r from-fuchsia-700 to-sky-900 hover:from-fuchsia-800 hover:to-sky-950 text-white text-base font-semibold    rounded-xl transition-all flex items-center justify-center"
+              >Start Your Project</Link>
             </form>
           </div>
 

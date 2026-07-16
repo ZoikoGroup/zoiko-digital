@@ -524,12 +524,10 @@ export default function InfrastructureClient() {
                   ></textarea>
                 </div>
 
-                <button 
+                <Link href="/help-support" 
                   type="button"
-                  className="w-56 h-14 bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 rounded-xl text-white text-base font-semibold font-['Inter'] hover:opacity-90 transition-opacity mt-4"
-                >
-                  Start Your Project
-                </button>
+                  className="w-56 h-14 bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 rounded-xl text-white text-base font-semibold font-['Inter'] hover:opacity-90 transition-opacity mt-4 flex items-center justify-center"
+                >Start Your Project</Link>
               </form>
             </div>
           </div>

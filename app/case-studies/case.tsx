@@ -1,6 +1,8 @@
 "use client";
+import Link from "next/link";
 import React, { useState } from "react";
 import {
+
   Cloud,
   Shield,
   BarChart3,
@@ -140,9 +142,7 @@ export default function ZoikoWebPage() {
 
                 {/* Interaction CTA Interfaces */}
                 <div className="space-y-3 pt-4">
-                  <button className="w-44 h-11 border-2 border-sky-900 text-sky-900 hover:bg-sky-900 hover:text-white font-semibold rounded-lg transition-all text-sm dark:border-teal-500 dark:text-teal-500 dark:hover:bg-teal-500 dark:hover:text-white">
-                    Read Case Study
-                  </button>
+                  <Link href="/case-studies" className="w-44 h-11 border-2 border-sky-900 text-sky-900 hover:bg-sky-900 hover:text-white font-semibold rounded-lg transition-all text-sm dark:border-teal-500 dark:text-teal-500 dark:hover:bg-teal-500 dark:hover:text-white flex items-center justify-center">Read Case Study</Link>
                   <button className="w-44 h-9 bg-slate-100 hover:bg-slate-200 text-zinc-800 text-xs font-medium rounded flex items-center justify-center gap-1.5 transition-colors dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600">
                        Watch Testimonial
                     </button>
@@ -423,12 +423,10 @@ export default function ZoikoWebPage() {
               ></textarea>
             </div>
 
-            <button
+            <Link href="/help-support"
               type="button"
-              className="mt-4 w-56 h-14 self-start bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm"
-            >
-              Start Your Project
-            </button>
+              className="mt-4 w-56 h-14 self-start bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm flex items-center justify-center"
+            >Start Your Project</Link>
           </form>
         </div>
 
