@@ -16,16 +16,16 @@ export default function CareersPage() {
             At Zoiko Digital, every role is a platform for global impact. Whether you're a student, innovator, or seasoned leader, your career here shapes industries and communities worldwide.
           </p>
           <div className="flex flex-col sm:flex-row justify-center items-center gap-4 max-w-md mx-auto sm:max-w-none">
-            <Link href="/carrers" className="w-full sm:w-56 bg-white hover:bg-teal-50 text-teal-800 font-semibold py-4 rounded-full shadow-lg transition flex items-center justify-center">Search Careers</Link>
-            <button className="w-full sm:w-56 border-2 border-white hover:bg-white/10 text-white font-semibold py-4 rounded-full transition">
+            <Link href="#search-jobs" className="w-full sm:w-56 bg-white hover:bg-teal-50 text-teal-800 font-semibold py-4 rounded-full shadow-lg transition flex items-center justify-center">Search Careers</Link>
+            <Link href="#why-join" className="w-full sm:w-56 border-2 border-white hover:bg-white/10 text-white font-semibold py-4 rounded-full transition flex items-center justify-center">
               Why Join Zoiko
-            </button>
+            </Link>
           </div>
         </div>
       </section>
 
       {/* WHY JOIN ZOIKO */}
-      <section className="bg-sky-50/60 dark:bg-gray-800/40 py-16 md:py-20 px-4 sm:px-6 lg:px-8">
+      <section id="why-join" className="bg-sky-50/60 dark:bg-gray-800/40 py-16 md:py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <h2 className="text-2xl md:text-3xl font-bold text-center text-sky-950 dark:text-teal-400 mb-12">Why Join Zoiko</h2>
           
@@ -89,7 +89,7 @@ export default function CareersPage() {
       </section>
 
       {/* JOB OPPORTUNITIES & FILTER BOARD */}
-      <section className="bg-sky-50 dark:bg-gray-800/40 py-16 md:py-20 px-4 sm:px-6 lg:px-8">
+      <section id="search-jobs" className="bg-sky-50 dark:bg-gray-800/40 py-16 md:py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-2xl md:text-3xl font-bold text-sky-950 dark:text-white mb-2">Find Your Next Opportunity</h2>
@@ -365,9 +365,9 @@ export default function CareersPage() {
             </div>
           </div>
 
-          <button className="bg-teal-700 hover:bg-teal-800 text-white font-semibold px-8 py-3.5 rounded-full transition shadow-md text-sm w-full sm:w-auto">
+          <Link href="#search-jobs" className="inline-block text-center bg-teal-700 hover:bg-teal-800 text-white font-semibold px-8 py-3.5 rounded-full transition shadow-md text-sm w-full sm:w-auto">
             Join Our Impact Teams &rarr;
-          </button>
+          </Link>
         </div>
       </section>
 

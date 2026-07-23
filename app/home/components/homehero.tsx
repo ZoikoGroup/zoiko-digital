@@ -55,11 +55,11 @@ export default function HeroZWS() {
 
           {/* ================= BUTTON ACTIONS ================= */}
           <div className="mt-10 md:mt-12 flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-            <Link href="/services-solutions" className="w-full sm:w-52 h-12 flex items-center justify-center bg-[#207373] dark:bg-teal-600 text-white text-sm font-semibold rounded-[50px] outline outline-1 outline-white/20 shadow-[0px_10px_30px_0px_rgba(144,80,159,0.20)] hover:bg-[#1a5e5e] dark:hover:bg-teal-700 transition-all duration-200 cursor-pointer whitespace-nowrap">
+            <Link href="#solutions" className="w-full sm:w-52 h-12 flex items-center justify-center bg-[#207373] dark:bg-teal-600 text-white text-sm font-semibold rounded-[50px] outline outline-1 outline-white/20 shadow-[0px_10px_30px_0px_rgba(144,80,159,0.20)] hover:bg-[#1a5e5e] dark:hover:bg-teal-700 transition-all duration-200 cursor-pointer whitespace-nowrap">
               Explore Solutions &rarr;
             </Link>
             
-            <Link href="/request-a-demo" className="w-full sm:w-52 h-12 flex items-center justify-center bg-transparent text-white text-sm font-semibold rounded-[50px] outline outline-1 outline-white/40 hover:bg-white/5 transition-all duration-200 cursor-pointer whitespace-nowrap">
+            <Link href="#contact" className="w-full sm:w-52 h-12 flex items-center justify-center bg-transparent text-white text-sm font-semibold rounded-[50px] outline outline-1 outline-white/40 hover:bg-white/5 transition-all duration-200 cursor-pointer whitespace-nowrap">
               Book a Consultation
             </Link>
           </div>

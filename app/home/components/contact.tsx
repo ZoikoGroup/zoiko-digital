@@ -1,7 +1,7 @@
 import Link from "next/link";
 export default function Contact(){
 return(
-            <section className="w-full bg-zinc-100 py-16 px-6 md:px-15 transition-colors duration-300 dark:bg-gray-900">
+            <section id="contact" className="w-full bg-zinc-100 py-16 px-6 md:px-15 transition-colors duration-300 dark:bg-gray-900">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-start">
 
           {/* ================= LEFT COLUMN: DETAILS ================= */}

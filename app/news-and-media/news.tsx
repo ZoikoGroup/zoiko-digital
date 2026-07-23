@@ -344,9 +344,9 @@ export default function NewsAndMedia() {
             </div>
           </div>
 
-          <button className="w-80 h-16 bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 rounded-lg shadow-[0px_4px_15px_0px_rgba(144,80,159,0.30)] flex items-center justify-center hover:opacity-90 transition-opacity">
+          <Link href="/leadership" className="w-80 h-16 bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 rounded-lg shadow-[0px_4px_15px_0px_rgba(144,80,159,0.30)] flex items-center justify-center hover:opacity-90 transition-opacity">
             <span className="text-white text-lg font-bold font-sans leading-7">Explore Thought Leadership →</span>
-          </button>
+          </Link>
         </div>
       </section>
 

@@ -45,24 +45,28 @@ export default function ZoikoWebPage() {
       title: "Cloud Infrastructure",
       desc: "ABC Healthcare reduced claim fraud by 60% with ZOIKO DIGITAL Compliance AI",
       link: "Explore More in Cloud Solutions",
+      href: "/it-infrastructure",
       icon: <Cloud className="w-8 h-8 text-white" />,
     },
     {
       title: "Security & Compliance",
       desc: "Global Bank enhanced security posture by 80% with ZOIKO DIGITAL SecureStack",
       link: "Explore More in Security",
+      href: "/compliance-technology",
       icon: <Shield className="w-8 h-8 text-white" />,
     },
     {
       title: "Analytics & AI",
       desc: "RetailCorp increased conversion rates by 35% with ZOIKO DIGITAL Analytics",
       link: "Explore More in Analytics",
+      href: "/services-solutions",
       icon: <BarChart3 className="w-8 h-8 text-white" />,
     },
     {
       title: "Digital Transformation",
       desc: "ManufacturePlus digitized 95% of processes with ZOIKO DIGITAL Platform",
       link: "Explore More in Digital",
+      href: "/services-solutions",
       icon: <Smartphone className="w-8 h-8 text-white" />,
     },
   ];
@@ -180,9 +184,9 @@ export default function ZoikoWebPage() {
                   </p>
                 </div>
 
-                <button className="inline-flex items-center justify-center gap-1.5 text-sky-900 hover:text-teal-700 text-xs font-semibold group transition-all mt-auto pt-2 border-t border-slate-100 w-full text-center dark:text-teal-400 dark:border-gray-700 dark:hover:text-teal-300">
+                <Link href={sol.href} className="inline-flex items-center justify-center gap-1.5 text-sky-900 hover:text-teal-700 text-xs font-semibold group transition-all mt-auto pt-2 border-t border-slate-100 w-full text-center dark:text-teal-400 dark:border-gray-700 dark:hover:text-teal-300">
                   <span>{sol.link}</span>
-                </button>
+                </Link>
               </div>
             ))}
           </div>

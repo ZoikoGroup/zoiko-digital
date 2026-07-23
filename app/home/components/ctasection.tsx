@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function CTASection() {
   return (
     <section className="bg-linear-57 from-indigo-950 via-teal-400 to-teal-700 dark:bg-gray-900 py-16 px-4 sm:px-6 transition-colors duration-300">
@@ -11,7 +13,8 @@ export default function CTASection() {
 
           {/* Buttons */}
           <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-5 w-full sm:w-auto max-w-md sm:max-w-none px-4 sm:px-0">
-            <button
+            <Link
+              href="/request-a-demo"
               className="
                 w-full
                 sm:w-auto
@@ -28,12 +31,16 @@ export default function CTASection() {
                 transition-all
                 duration-300
                 whitespace-nowrap
+                flex
+                justify-center
+                items-center
               "
             >
               Request a Consultation
-            </button>
+            </Link>
 
-            <button
+            <Link
+              href="/case-studies"
               className="
                 w-full
                 sm:w-auto
@@ -53,10 +60,13 @@ export default function CTASection() {
                 transition-all
                 duration-300
                 whitespace-nowrap
+                flex
+                justify-center
+                items-center
               "
             >
               Access Case Studies
-            </button>
+            </Link>
           </div>
           
         </div>

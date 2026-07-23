@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import Link from "next/link";
 
 // Importing your standalone dynamic sub-modules
 import PricingTierGrid from "./pricingtier";
@@ -56,12 +57,12 @@ export default function PricingPackagesPage() {
               From fast-moving startups to regulated global enterprises, Zoiko Web Services provides transparent, flexible, and scalable pricing aligned to your growth stage.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
-              <a href="#packages" className="inline-flex items-center justify-center h-12 px-6 bg-[#207373] hover:bg-[#207373] text-white font-semibold text-base rounded-lg shadow-sm transition-colors duration-200">
+              <Link href="#packages" className="inline-flex items-center justify-center h-12 px-6 bg-[#207373] hover:bg-[#207373] text-white font-semibold text-base rounded-lg shadow-sm transition-colors duration-200">
                 See Packages
-              </a>
-              <a href="#contact" className="inline-flex items-center justify-center h-12 px-6 border border-white hover:bg-white/10 text-white font-semibold text-base rounded-lg transition-colors duration-200">
+              </Link>
+              <Link href="#contact" className="inline-flex items-center justify-center h-12 px-6 border border-white hover:bg-white/10 text-white font-semibold text-base rounded-lg transition-colors duration-200">
                 Get a Custom Quote
-              </a>
+              </Link>
             </div>
           </div>
           <div className="lg:col-span-5 flex justify-center lg:justify-end">

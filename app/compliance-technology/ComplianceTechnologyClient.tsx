@@ -173,11 +173,11 @@ export default function ComplianceTechnologyClient() {
 
   return (
     <div className="flex flex-col min-h-screen bg-neutral-50 text-slate-800 animate-fade-in">
-      
+
       {/* Hero Section */}
       <section className="w-full py-16 md:py-24 bg-gradient-to-b from-white to-neutral-50 border-b border-gray-100 flex justify-center px-4">
         <div className="max-w-[1160px] w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          
+
           {/* Hero Left Content */}
           <div className="lg:col-span-7 flex flex-col justify-start items-start gap-6">
             <div className="px-3.5 py-1.5 bg-violet-100/80 rounded-full inline-flex justify-start items-center">
@@ -186,7 +186,7 @@ export default function ComplianceTechnologyClient() {
               </span>
             </div>
             <h1 className="text-zinc-900 text-4xl sm:text-5xl lg:text-6xl font-black font-sans leading-tight tracking-tight">
-              Compliance<br/>technology,<br/>
+              Compliance<br />technology,<br />
               <span className="bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent animate-pulse">explained.</span>
             </h1>
             <p className="max-w-[600px] text-gray-600 text-lg sm:text-xl font-normal leading-relaxed font-sans">
@@ -197,83 +197,83 @@ export default function ComplianceTechnologyClient() {
           {/* Hero Right Graphic - Stunning SVG layout mapping exact Figma coordinates */}
           <div className="lg:col-span-5 w-full flex items-center justify-center overflow-visible">
             <div className="scale-[0.7] xs:scale-[0.8] sm:scale-[0.9] md:scale-100 origin-center flex-shrink-0 relative w-[496.75px] h-[384px] bg-purple-50/40 outline outline-1 outline-violet-100 rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(109,40,217,0.06)] hover:shadow-[0_25px_60px_rgba(109,40,217,0.1)] transition-shadow duration-300">
-              
+
               {/* Radial gradient glow */}
               <div className="absolute inset-0 bg-radial-[at_50%_42%] from-violet-600/10 to-transparent pointer-events-none"></div>
 
               {/* Connecting lines */}
-              <img 
-                src="/images/com/line-top-left.svg" 
-                alt="" 
-                className="absolute left-[108.79px] top-[119.66px] w-[123px] h-[74px] pointer-events-none" 
+              <img
+                src="/images/com/line-top-left.svg"
+                alt=""
+                className="absolute left-[108.79px] top-[119.66px] w-[123px] h-[74px] pointer-events-none"
               />
-              <img 
-                src="/images/com/line-top-right.svg" 
-                alt="" 
-                className="absolute left-[277.39px] top-[108.78px] w-[126px] h-[85px] pointer-events-none" 
+              <img
+                src="/images/com/line-top-right.svg"
+                alt=""
+                className="absolute left-[277.39px] top-[108.78px] w-[126px] h-[85px] pointer-events-none"
               />
-              <img 
-                src="/images/com/line-bottom-left.svg" 
-                alt="" 
-                className="absolute left-[94.28px] top-[223px] w-[141px] h-[85px] pointer-events-none" 
+              <img
+                src="/images/com/line-bottom-left.svg"
+                alt=""
+                className="absolute left-[94.28px] top-[223px] w-[141px] h-[85px] pointer-events-none"
               />
-              <img 
-                src="/images/com/line-bottom-right.svg" 
-                alt="" 
-                className="absolute left-[277.39px] top-[223px] w-[141px] h-[90px] pointer-events-none" 
+              <img
+                src="/images/com/line-bottom-right.svg"
+                alt=""
+                className="absolute left-[277.39px] top-[223px] w-[141px] h-[90px] pointer-events-none"
               />
 
               {/* Central Shield */}
               <div className="absolute left-[210.31px] top-[152.29px] w-[91px] h-[129px] hover:scale-105 transition-transform duration-300">
-                <img 
-                  src="/images/com/shield.svg" 
-                  alt="Compliance Shield" 
-                  className="w-full h-full" 
+                <img
+                  src="/images/com/shield.svg"
+                  alt="Compliance Shield"
+                  className="w-full h-full"
                 />
               </div>
 
               {/* Small Check Badge */}
               <div className="absolute left-[271.95px] top-[106.97px] w-[26px] h-[26px] hover:scale-110 transition-transform duration-300 animate-pulse">
-                <img 
-                  src="/images/com/check-badge.svg" 
-                  alt="Status Checked" 
-                  className="w-full h-full" 
+                <img
+                  src="/images/com/check-badge.svg"
+                  alt="Status Checked"
+                  className="w-full h-full"
                 />
               </div>
 
               {/* Top-Left: Document */}
               <div className="absolute left-[85.22px] top-[96.09px] w-[50px] h-[50px] hover:scale-110 transition-transform duration-300">
-                <img 
-                  src="/images/com/document.svg" 
-                  alt="Document Evidence" 
-                  className="w-full h-full" 
+                <img
+                  src="/images/com/document.svg"
+                  alt="Document Evidence"
+                  className="w-full h-full"
                 />
               </div>
 
               {/* Top-Right: Lock */}
               <div className="absolute left-[377.10px] top-[85.21px] w-[50px] h-[50px] hover:scale-110 transition-transform duration-300">
-                <img 
-                  src="/images/com/lock.svg" 
-                  alt="Secure Controls" 
-                  className="w-full h-full" 
+                <img
+                  src="/images/com/lock.svg"
+                  alt="Secure Controls"
+                  className="w-full h-full"
                 />
               </div>
 
               {/* Bottom-Left: Checklist */}
               <div className="absolute left-[70.71px] top-[281.02px] w-[50px] h-[50px] hover:scale-110 transition-transform duration-300">
-                <img 
-                  src="/images/com/checklist.svg" 
-                  alt="Controls Mapping" 
-                  className="w-full h-full" 
+                <img
+                  src="/images/com/checklist.svg"
+                  alt="Controls Mapping"
+                  className="w-full h-full"
                 />
               </div>
 
               {/* Bottom-Right: Search */}
               <div className="absolute left-[391.60px] top-[286.45px] w-[50px] h-[50px] hover:scale-110 transition-transform duration-300">
-                <img 
-                  src="/images/com/search.svg" 
-                  alt="Audit Trails" 
-                  className="w-full h-full" 
+                <img
+                  src="/images/com/search.svg"
+                  alt="Audit Trails"
+                  className="w-full h-full"
                 />
               </div>
             </div>
@@ -284,7 +284,7 @@ export default function ComplianceTechnologyClient() {
       {/* Main Content Area */}
       <section className="w-full flex justify-center py-16 px-4">
         <div className="max-w-[800px] w-full flex flex-col gap-16">
-          
+
           {/* Context paragraphs */}
           <div className="flex flex-col gap-6 text-zinc-700 text-lg leading-relaxed font-sans">
             <p>
@@ -293,7 +293,7 @@ export default function ComplianceTechnologyClient() {
             <p>
               It's often grouped under two labels: <strong className="text-zinc-900 font-semibold">GRC</strong> (governance, risk, and compliance) for the broad discipline, and <strong className="text-zinc-900 font-semibold">RegTech</strong> for tools that specifically help meet regulatory obligations. Both aim to replace scattered spreadsheets and last-minute audit panics with a continuous, organized system of record.
             </p>
-            
+
             {/* Pull Quote */}
             <div className="pl-6 py-2 my-4 border-l-4 border-violet-600 bg-violet-50/50 rounded-r-xl">
               <p className="text-zinc-900 text-xl font-medium font-sans leading-relaxed italic">
@@ -315,8 +315,8 @@ export default function ComplianceTechnologyClient() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {stats.map((stat, idx) => (
-                <div 
-                  key={idx} 
+                <div
+                  key={idx}
                   className="px-6 py-6 relative bg-gradient-to-b from-white to-slate-50 rounded-2xl shadow-[0px_12px_36px_-20px_rgba(16,18,24,0.30)] shadow-[0px_1px_2px_0px_rgba(16,18,24,0.04)] outline outline-1 outline-offset-[-1px] outline-gray-200 flex flex-col justify-start items-start gap-2 overflow-hidden hover:scale-[1.02] transition-transform duration-300"
                 >
                   <div className="self-stretch flex flex-col justify-start items-start">
@@ -349,8 +349,8 @@ export default function ComplianceTechnologyClient() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {challenges.map((challenge, idx) => (
-                <div 
-                  key={idx} 
+                <div
+                  key={idx}
                   className="p-6 bg-white rounded-2xl border border-gray-200 shadow-sm flex flex-col gap-4 group hover:shadow-md hover:border-violet-200 transition-all duration-300"
                 >
                   <div className="w-10 h-10 bg-gradient-to-br from-violet-600 to-indigo-500 rounded-xl flex items-center justify-center shadow-md shadow-violet-600/10 group-hover:scale-110 transition-transform duration-300">
@@ -385,7 +385,7 @@ export default function ComplianceTechnologyClient() {
               {/* Responsive Scaling Wrapper */}
               <div className="w-full flex justify-center overflow-visible py-4">
                 <div className="scale-[0.5] xxs:scale-[0.6] xs:scale-[0.75] sm:scale-[0.9] md:scale-100 origin-center flex-shrink-0 relative w-[760px] h-[190px]">
-                  
+
                   {/* Dashed Connecting Line */}
                   <div className="w-[562.72px] h-0 left-[77.84px] top-[67.84px] absolute border-b-[2.99px] border-dashed border-violet-600 pointer-events-none"></div>
 
@@ -462,11 +462,10 @@ export default function ComplianceTechnologyClient() {
 
             <div className="bg-white rounded-2xl shadow-[0px_12px_36px_-20px_rgba(16,18,24,0.30)] shadow-[0px_1px_2px_0px_rgba(16,18,24,0.04)] outline outline-1 outline-offset-[-1px] outline-gray-200 flex flex-col justify-start items-start overflow-hidden">
               {glossary.map((item, idx) => (
-                <div 
-                  key={idx} 
-                  className={`self-stretch px-5 py-4 flex flex-col justify-start items-start gap-1 group hover:bg-slate-50/50 transition-colors duration-200 ${
-                    idx < glossary.length - 1 ? "border-b-[0.80px] border-gray-100" : ""
-                  }`}
+                <div
+                  key={idx}
+                  className={`self-stretch px-5 py-4 flex flex-col justify-start items-start gap-1 group hover:bg-slate-50/50 transition-colors duration-200 ${idx < glossary.length - 1 ? "border-b-[0.80px] border-gray-100" : ""
+                    }`}
                 >
                   <div className="self-stretch flex flex-col justify-start items-start">
                     <h3 className="self-stretch justify-center text-zinc-900 text-base font-extrabold font-sans leading-7">
@@ -496,8 +495,8 @@ export default function ComplianceTechnologyClient() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {headings.map((item, idx) => (
-                <div 
-                  key={idx} 
+                <div
+                  key={idx}
                   className="self-stretch pl-14 pr-5 py-5 relative bg-white rounded-2xl outline outline-1 outline-offset-[-1px] outline-gray-200 shadow-[0px_12px_36px_-20px_rgba(16,18,24,0.30)] shadow-[0px_1px_2px_0px_rgba(16,18,24,0.04)] flex flex-col justify-start items-start gap-1 hover:scale-[1.02] transition-transform duration-300 group"
                 >
                   <div className="self-stretch flex flex-col justify-start items-start">
@@ -527,8 +526,8 @@ export default function ComplianceTechnologyClient() {
               {faqs.map((faq, idx) => {
                 const isOpen = activeFAQ === idx;
                 return (
-                  <div 
-                    key={idx} 
+                  <div
+                    key={idx}
                     className="bg-white rounded-2xl shadow-[0px_12px_36px_-20px_rgba(16,18,24,0.30)] shadow-[0px_1px_2px_0px_rgba(16,18,24,0.04)] outline outline-1 outline-offset-[-1px] outline-gray-200 overflow-hidden transition-all duration-300"
                   >
                     <button
@@ -542,12 +541,11 @@ export default function ComplianceTechnologyClient() {
                         {isOpen ? "−" : "+"}
                       </div>
                     </button>
-                    
+
                     {/* Animated accordion panel */}
-                    <div 
-                      className={`transition-all duration-300 overflow-hidden ${
-                        isOpen ? "max-h-[300px] border-t border-gray-100" : "max-h-0"
-                      }`}
+                    <div
+                      className={`transition-all duration-300 overflow-hidden ${isOpen ? "max-h-[300px] border-t border-gray-100" : "max-h-0"
+                        }`}
                     >
                       <div className="p-5 bg-slate-50/50">
                         <p className="text-zinc-600 text-sm leading-relaxed font-sans">
@@ -563,7 +561,7 @@ export default function ComplianceTechnologyClient() {
 
           {/* Explore Related Banner Section */}
           <div className="w-full bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-8 md:p-10 shadow-xl border border-white/5 relative overflow-hidden flex flex-col gap-6 mt-4">
-            
+
             {/* Glowing background highlights */}
             <div className="absolute right-0 bottom-0 w-64 h-64 bg-violet-600/10 rounded-full blur-3xl -z-10"></div>
             <div className="absolute left-10 top-0 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl -z-10"></div>
@@ -579,28 +577,28 @@ export default function ComplianceTechnologyClient() {
 
             {/* Pill navigation links */}
             <div className="flex flex-wrap gap-3 mt-2 relative z-10">
-              <Link 
+              <Link
                 href="/incident-response"
                 className="px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/10 hover:border-white/20 rounded-full text-white text-sm font-semibold transition-all duration-200 flex items-center gap-1.5"
               >
                 Cybersecurity <ArrowRight className="w-4 h-4" />
               </Link>
-              
-              <Link 
+
+              <Link
                 href="/trust-center"
                 className="px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/10 hover:border-white/20 rounded-full text-white text-sm font-semibold transition-all duration-200 flex items-center gap-1.5"
               >
                 Trust Center <ArrowRight className="w-4 h-4" />
               </Link>
 
-              <Link 
+              <Link
                 href="/privacy-policy"
                 className="px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/10 hover:border-white/20 rounded-full text-white text-sm font-semibold transition-all duration-200 flex items-center gap-1.5"
               >
                 Data processing & legal <ArrowRight className="w-4 h-4" />
               </Link>
 
-              <Link 
+              <Link
                 href="/help-support"
                 className="px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/10 hover:border-white/20 rounded-full text-white text-sm font-semibold transition-all duration-200 flex items-center gap-1.5"
               >

@@ -67,7 +67,7 @@ const solutions = [
 
 export default function CoreSolutions() {
   return (
-    <section className="w-full min-h-screen bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 dark:bg-gray-900 py-16 lg:py-24 px-4 sm:px-6 md:px-12 lg:px-20 text-white dark:text-white overflow-hidden flex items-center transition-colors duration-300">
+    <section id="solutions" className="w-full min-h-screen bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 dark:bg-gray-900 py-16 lg:py-24 px-4 sm:px-6 md:px-12 lg:px-20 text-white dark:text-white overflow-hidden flex items-center transition-colors duration-300">
       <div className="max-w-[1440px] mx-auto w-full">
         
         {/* ================= SECTION HEADERS ================= */}
