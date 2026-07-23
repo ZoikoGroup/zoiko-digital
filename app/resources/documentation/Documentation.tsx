@@ -17,7 +17,7 @@ export default function Documentation() {
             <Link href="/resources/documentation" className="text-zinc-900 text-[14px] font-semibold">Docs</Link>
             <Link href="/resources/apis" className="text-gray-500 hover:text-zinc-900 text-[14px] font-medium transition-colors">API</Link>
             <Link href="/resources/help-center" className="text-gray-500 hover:text-zinc-900 text-[14px] font-medium transition-colors">Help Center</Link>
-            <Link href="/contact" className="text-gray-500 hover:text-zinc-900 text-[14px] font-medium transition-colors">Contact</Link>
+            <Link href="/help-support" className="text-gray-500 hover:text-zinc-900 text-[14px] font-medium transition-colors">Contact</Link>
           </nav>
         </div>
       </header>

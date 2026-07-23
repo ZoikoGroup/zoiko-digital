@@ -1,8 +1,10 @@
 "use client";
+import Link from "next/link";
 
 import React, { useState } from "react";
 import Image from "next/image";
 import {
+
   ShieldCheck,
   Handshake,
   UserCog,
@@ -512,12 +514,10 @@ export default function Compliance1Client() {
                   ></textarea>
                 </div>
 
-                <button 
+                <Link href="/help-support" 
                   type="button"
-                  className="w-56 h-14 bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 rounded-xl text-white text-base font-semibold font-['Inter'] hover:opacity-90 transition-opacity"
-                >
-                  Start Your Project
-                </button>
+                  className="w-56 h-14 bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 rounded-xl text-white text-base font-semibold font-['Inter'] hover:opacity-90 transition-opacity flex items-center justify-center"
+                >Start Your Project</Link>
               </form>
             </div>
           </div>

@@ -21,12 +21,12 @@ export default function InfrastructureClient() {
               Architecture, migration, and operations delivered with Tier-1 rigor across AWS, Azure, and Google Cloud.
             </p>
             <div className="flex flex-wrap gap-4 pt-4">
-              <a href="#" className="bg-white text-teal-700 text-base font-bold py-4 px-8 rounded-lg hover:bg-gray-100 transition-colors">
+              <Link href="#contact" className="bg-white text-teal-700 text-base font-bold py-4 px-8 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center">
                 Schedule an Architecture Review
-              </a>
-              <a href="#" className="border-2 border-white text-white text-base font-bold py-4 px-8 rounded-lg hover:bg-white/10 transition-colors">
+              </Link>
+              <Link href="#contact" className="border-2 border-white text-white text-base font-bold py-4 px-8 rounded-lg hover:bg-white/10 transition-colors flex items-center justify-center">
                 Get a Cloud Cost Audit
-              </a>
+              </Link>
             </div>
           </div>
           <div className="w-full flex items-center justify-center lg:justify-end relative h-[400px]">
@@ -422,7 +422,7 @@ export default function InfrastructureClient() {
       </section>
 
       {/* Contact Section */}
-      <section className="w-full py-24 bg-zinc-100 flex justify-center px-4">
+      <section id="contact" className="w-full py-24 bg-zinc-100 flex justify-center px-4">
         <div className="max-w-[1280px] w-full grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           
           {/* Left info column */}
@@ -524,12 +524,10 @@ export default function InfrastructureClient() {
                   ></textarea>
                 </div>
 
-                <button 
+                <Link href="/help-support" 
                   type="button"
-                  className="w-56 h-14 bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 rounded-xl text-white text-base font-semibold font-['Inter'] hover:opacity-90 transition-opacity mt-4"
-                >
-                  Start Your Project
-                </button>
+                  className="w-56 h-14 bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 rounded-xl text-white text-base font-semibold font-['Inter'] hover:opacity-90 transition-opacity mt-4 flex items-center justify-center"
+                >Start Your Project</Link>
               </form>
             </div>
           </div>

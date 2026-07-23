@@ -1,6 +1,8 @@
 "use client";
+import Link from "next/link";
 import React, { useState } from "react";
 import {
+
   Cloud,
   Shield,
   BarChart3,
@@ -43,24 +45,28 @@ export default function ZoikoWebPage() {
       title: "Cloud Infrastructure",
       desc: "ABC Healthcare reduced claim fraud by 60% with ZOIKO DIGITAL Compliance AI",
       link: "Explore More in Cloud Solutions",
+      href: "/it-infrastructure",
       icon: <Cloud className="w-8 h-8 text-white" />,
     },
     {
       title: "Security & Compliance",
       desc: "Global Bank enhanced security posture by 80% with ZOIKO DIGITAL SecureStack",
       link: "Explore More in Security",
+      href: "/compliance-technology",
       icon: <Shield className="w-8 h-8 text-white" />,
     },
     {
       title: "Analytics & AI",
       desc: "RetailCorp increased conversion rates by 35% with ZOIKO DIGITAL Analytics",
       link: "Explore More in Analytics",
+      href: "/services-solutions",
       icon: <BarChart3 className="w-8 h-8 text-white" />,
     },
     {
       title: "Digital Transformation",
       desc: "ManufacturePlus digitized 95% of processes with ZOIKO DIGITAL Platform",
       link: "Explore More in Digital",
+      href: "/services-solutions",
       icon: <Smartphone className="w-8 h-8 text-white" />,
     },
   ];
@@ -140,9 +146,7 @@ export default function ZoikoWebPage() {
 
                 {/* Interaction CTA Interfaces */}
                 <div className="space-y-3 pt-4">
-                  <button className="w-44 h-11 border-2 border-sky-900 text-sky-900 hover:bg-sky-900 hover:text-white font-semibold rounded-lg transition-all text-sm dark:border-teal-500 dark:text-teal-500 dark:hover:bg-teal-500 dark:hover:text-white">
-                    Read Case Study
-                  </button>
+                  <Link href="/case-studies" className="w-44 h-11 border-2 border-sky-900 text-sky-900 hover:bg-sky-900 hover:text-white font-semibold rounded-lg transition-all text-sm dark:border-teal-500 dark:text-teal-500 dark:hover:bg-teal-500 dark:hover:text-white flex items-center justify-center">Read Case Study</Link>
                   <button className="w-44 h-9 bg-slate-100 hover:bg-slate-200 text-zinc-800 text-xs font-medium rounded flex items-center justify-center gap-1.5 transition-colors dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600">
                        Watch Testimonial
                     </button>
@@ -180,9 +184,9 @@ export default function ZoikoWebPage() {
                   </p>
                 </div>
 
-                <button className="inline-flex items-center justify-center gap-1.5 text-sky-900 hover:text-teal-700 text-xs font-semibold group transition-all mt-auto pt-2 border-t border-slate-100 w-full text-center dark:text-teal-400 dark:border-gray-700 dark:hover:text-teal-300">
+                <Link href={sol.href} className="inline-flex items-center justify-center gap-1.5 text-sky-900 hover:text-teal-700 text-xs font-semibold group transition-all mt-auto pt-2 border-t border-slate-100 w-full text-center dark:text-teal-400 dark:border-gray-700 dark:hover:text-teal-300">
                   <span>{sol.link}</span>
-                </button>
+                </Link>
               </div>
             ))}
           </div>
@@ -423,12 +427,10 @@ export default function ZoikoWebPage() {
               ></textarea>
             </div>
 
-            <button
+            <Link href="/help-support"
               type="button"
-              className="mt-4 w-56 h-14 self-start bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm"
-            >
-              Start Your Project
-            </button>
+              className="mt-4 w-56 h-14 self-start bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm flex items-center justify-center"
+            >Start Your Project</Link>
           </form>
         </div>
 

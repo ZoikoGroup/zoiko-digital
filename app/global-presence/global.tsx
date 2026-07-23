@@ -1,4 +1,6 @@
 import React from 'react';
+import Link from "next/link";
+
 
 export default function GlobalReachContactPage() {
   return (
@@ -312,12 +314,10 @@ export default function GlobalReachContactPage() {
                 ></textarea>
               </div>
 
-              <button
+              <Link href="/help-support"
                 type="submit"
-                className="mt-2 w-full sm:w-56 h-12 bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 hover:opacity-90 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm"
-              >
-                Start Your Project
-              </button>
+                className="mt-2 w-full sm:w-56 h-12 bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 hover:opacity-90 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm flex items-center justify-center"
+              >Start Your Project</Link>
             </form>
           </div>
 

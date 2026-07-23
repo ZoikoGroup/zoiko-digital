@@ -1,5 +1,7 @@
 "use client";
 import React from 'react';
+import Link from "next/link";
+
 
 export default function ZoikoTrustCenter() {
   return (
@@ -19,13 +21,13 @@ export default function ZoikoTrustCenter() {
               Enterprise-grade security, global compliance, and complete transparency — independently audited.
             </p>
             <div className="pt-4 flex flex-col sm:flex-row gap-4">
-              <button className="px-9 py-3 bg-white text-cyan-950 text-base font-semibold rounded-lg shadow-md hover:bg-slate-50 transition-colors">
+              <Link href="#compliance" className="px-9 py-3 bg-white text-cyan-950 text-base font-semibold rounded-lg shadow-md hover:bg-slate-50 transition-colors text-center inline-block">
                 Access Security & Compliance Resources
-              </button>
+              </Link>
+              <Link href="#security" className="px-6 py-3 bg-transparent border-2 border-white text-white text-base font-semibold rounded-lg hover:bg-white/10 transition-colors text-center inline-block">
+                Explore the Zoiko Digital Trust Center
+              </Link>
             </div>
-            <button className="px-6 py-3 bg-transparent border-2 border-white text-white text-base font-semibold rounded-lg hover:bg-white/10 transition-colors">
-              Explore the Zoiko Digital Trust Center
-            </button>
           </div>
           
           <div className="lg:col-span-5 flex justify-start lg:justify-end">
@@ -45,7 +47,7 @@ export default function ZoikoTrustCenter() {
       {/* =========================================================================
           3. SECURITY PRACTICES (DEFENSE IN DEPTH)
           ========================================================================= */}
-      <section className="w-full py-20 bg-white dark:bg-gray-900">
+      <section id="security" className="w-full py-20 bg-white dark:bg-gray-900">
         <div className="max-w-[1200px] mx-auto px-6 bg-emerald-50/70 dark:bg-emerald-950/20 rounded-3xl p-10 md:p-14 border border-emerald-100/50 dark:border-emerald-900/30 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           
           {/* Stack Diagram Graphics (Matched to Figma structure) */}
@@ -99,7 +101,7 @@ export default function ZoikoTrustCenter() {
       {/* =========================================================================
           4. COMPLIANCE & REGULATORY PROOFS
           ========================================================================= */}
-      <section className="w-full py-20 bg-sky-50/50 dark:bg-gray-800/40 border-y border-sky-100 dark:border-gray-800">
+      <section id="compliance" className="w-full py-20 bg-sky-50/50 dark:bg-gray-800/40 border-y border-sky-100 dark:border-gray-800">
         <div className="max-w-[1200px] mx-auto px-6">
           <h2 className="text-3xl font-bold text-center text-sky-950 dark:text-white mb-12">
             Compliance (Regulatory Proofs)
@@ -254,9 +256,7 @@ export default function ZoikoTrustCenter() {
             <div className="space-y-2 pt-2">
               <h4 className="text-lg font-bold text-sky-950 dark:text-gray-200">Bring Your Own Key (BYOK)</h4>
               <p className="text-slate-500 dark:text-gray-400 text-sm pb-2">Complete control over encryption keys</p>
-              <button className="px-4 py-2 border border-sky-900 dark:border-teal-500 text-sky-900 dark:text-teal-400 hover:bg-sky-50 dark:hover:bg-gray-800 text-sm font-semibold rounded-md transition-colors">
-                Learn More
-              </button>
+              <Link href="/about" className="px-4 py-2 border border-sky-900 dark:border-teal-500 text-sky-900 dark:text-teal-400 hover:bg-sky-50 dark:hover:bg-gray-800 text-sm font-semibold rounded-md transition-colors flex items-center justify-center">Learn More</Link>
             </div>
 
             <div className="pt-4 border-t border-slate-200 dark:border-gray-700">
@@ -542,12 +542,10 @@ export default function ZoikoTrustCenter() {
                 ></textarea>
               </div>
 
-              <button
+              <Link href="/help-support"
                 type="button"
-                className="mt-4 w-56 h-14 self-start bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm"
-              >
-                Start Your Project
-              </button>
+                className="mt-4 w-56 h-14 self-start bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm flex items-center justify-center"
+              >Start Your Project</Link>
             </form>
           </div>
 

@@ -1,5 +1,7 @@
+import Link from "next/link";
 import React from 'react';
 import {
+
   Globe2, TrendingUp, Lightbulb, Users,
   Download, PlayCircle, BarChart3,
   ChevronRight, CheckCircle2, FileText, ArrowRight,
@@ -380,7 +382,7 @@ export default function InvestorRelationsPage() {
                     <p className="text-stone-500 dark:text-gray-300 text-xs md:text-sm leading-relaxed">Quarterly financial results and management commentary</p>
                   </div>
                   <div className="flex sm:flex-col gap-3 ml-0 sm:ml-6 mt-4 sm:mt-0 items-end shrink-0 w-full sm:w-auto text-xs md:text-sm font-bold border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100 dark:border-gray-700">
-                    <button className="text-[#207373] dark:text-teal-400 hover:underline">Register</button>
+                    <Link href="/request-a-demo" className="text-[#207373] dark:text-teal-400 hover:underline flex items-center justify-center">Register</Link>
                     <button className="text-[#207373] dark:text-teal-400 hover:underline">Add to Calendar</button>
                   </div>
                 </div>
@@ -396,7 +398,7 @@ export default function InvestorRelationsPage() {
                     <p className="text-stone-500 dark:text-gray-300 text-xs md:text-sm leading-relaxed">Annual strategic overview and long-term outlook</p>
                   </div>
                   <div className="flex sm:flex-col gap-3 ml-0 sm:ml-6 mt-4 sm:mt-0 items-end shrink-0 w-full sm:w-auto text-xs md:text-sm font-bold border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100 dark:border-gray-700">
-                    <button className="text-[#207373] dark:text-teal-400 hover:underline">Register</button>
+                    <Link href="/request-a-demo" className="text-[#207373] dark:text-teal-400 hover:underline flex items-center justify-center">Register</Link>
                     <button className="text-[#207373] dark:text-teal-400 hover:underline">Add to Calendar</button>
                   </div>
                 </div>
@@ -702,12 +704,10 @@ export default function InvestorRelationsPage() {
                 ></textarea>
               </div>
 
-              <button
+              <Link href="/help-support"
                 type="button"
-                className="mt-2 w-full sm:w-52 h-12 bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 text-white text-sm font-bold rounded-xl transition-all shadow-sm hover:opacity-90"
-              >
-                Start Your Project
-              </button>
+                className="mt-2 w-full sm:w-52 h-12 bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 text-white text-sm font-bold rounded-xl transition-all shadow-sm hover:opacity-90 flex items-center justify-center"
+              >Start Your Project</Link>
             </form>
           </div>
 

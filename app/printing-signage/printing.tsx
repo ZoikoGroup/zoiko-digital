@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
+
  
 
 export default function Printing(){
@@ -123,12 +125,12 @@ export default function Printing(){
               Nationwide production, color accuracy, rapid turnaround and<br/>managed rollouts at Tier-1 scale.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-start pt-2">
-              <button className="w-72 h-14 bg-white hover:bg-slate-50 text-teal-700 font-bold text-base rounded-lg outline outline-1 outline-offset-[-1px] outline-white transition-colors flex items-center justify-center cursor-pointer">
+              <Link href="#contact" className="w-72 h-14 bg-white hover:bg-slate-50 text-teal-700 font-bold text-base rounded-lg outline outline-1 outline-offset-[-1px] outline-white transition-colors flex items-center justify-center cursor-pointer">
                 Get a Print & Signage Quote
-              </button>
-              <button className="w-64 h-14 hover:bg-white/10 text-white font-bold text-base rounded-lg outline outline-2 outline-offset-[-2px] outline-white transition-colors flex items-center justify-center cursor-pointer">
+              </Link>
+              <Link href="#contact" className="w-64 h-14 hover:bg-white/10 text-white font-bold text-base rounded-lg outline outline-2 outline-offset-[-2px] outline-white transition-colors flex items-center justify-center cursor-pointer">
                 Download Print Specifications
-              </button>
+              </Link>
             </div>
           </div>
 
@@ -792,9 +794,7 @@ export default function Printing(){
 
     {/* CTA Link Action Button */}
     <div className="flex justify-center">
-      <button className="w-64 h-12 bg-teal-700 hover:bg-teal-800 text-white text-base font-bold rounded-lg transition-all cursor-pointer">
-        Read Full Case Study
-      </button>
+      <Link href="/case-studies" className="w-64 h-12 bg-teal-700 hover:bg-teal-800 text-white text-base font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center">Read Full Case Study</Link>
     </div>
   </div>
         )}
@@ -913,7 +913,7 @@ export default function Printing(){
           </div>
         </div>
       </section>
-      <section className="w-full bg-zinc-100 py-16 px-6">
+      <section id="contact" className="w-full bg-zinc-100 py-16 px-6">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-start">
 
           <div className="flex flex-col gap-12 pt-8 lg:max-w-[552px]">
@@ -1035,12 +1035,10 @@ export default function Printing(){
                 ></textarea>
               </div>
 
-              <button
+              <Link href="/help-support"
                 type="button"
-                className="mt-4 w-56 h-14 self-start bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 hover:from-indigo-900 hover:via-teal-800 hover:to-teal-500 text-white text-base font-semibold rounded-xl transition-all cursor-pointer"
-              >
-                Start Your Project
-              </button>
+                className="mt-4 w-56 h-14 self-start bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 hover:from-indigo-900 hover:via-teal-800 hover:to-teal-500 text-white text-base font-semibold rounded-xl transition-all cursor-pointer flex items-center justify-center"
+              >Start Your Project</Link>
             </form>
           </div>
 

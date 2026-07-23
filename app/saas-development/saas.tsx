@@ -2,6 +2,8 @@
 import React from 'react';
 import Image from 'next/image';
 import { useState } from 'react';
+import Link from "next/link";
+
 
 // Mock Data matching your Figma layout sections
 const stats = [
@@ -293,9 +295,7 @@ const toggleAccordion = (id: number) => {
             </ul>
           </div>
 
-          <button className="w-full h-14 mt-8 rounded-xl outline outline-1 outline-offset-[-1px] outline-gray-200 font-bold text-zinc-900 text-base hover:bg-zinc-50 transition-colors duration-200">
-            Get a quote
-          </button>
+          <Link href="/help-support" className="w-full h-14 mt-8 rounded-xl outline outline-1 outline-offset-[-1px] outline-gray-200 font-bold text-zinc-900 text-base hover:bg-zinc-50 transition-colors duration-200 flex items-center justify-center">Get a quote</Link>
         </div>
 
         {/* CARD 2: GROWTH (MOST POPULAR) */}
@@ -335,9 +335,7 @@ const toggleAccordion = (id: number) => {
             </ul>
           </div>
 
-          <button className="w-full h-14 mt-8 bg-indigo-500  md:bg-fuchsia-700 rounded-xl font-bold text-white text-base hover:bg-fuchsia-800 transition-colors duration-200">
-            Talk to us
-          </button>
+          <Link href="/help-support" className="w-full h-14 mt-8 bg-indigo-500  md:bg-fuchsia-700 rounded-xl font-bold text-white text-base hover:bg-fuchsia-800 transition-colors duration-200 flex items-center justify-center">Talk to us</Link>
         </div>
 
         {/* CARD 3: ENTERPRISE */}
@@ -372,9 +370,7 @@ const toggleAccordion = (id: number) => {
             </ul>
           </div>
 
-          <button className="w-full h-14 mt-8 rounded-xl outline outline-1 outline-offset-[-1px] outline-gray-200 font-bold text-zinc-900 text-base hover:bg-zinc-50 transition-colors duration-200">
-            Contact sales
-          </button>
+          <Link href="/help-support" className="w-full h-14 mt-8 rounded-xl outline outline-1 outline-offset-[-1px] outline-gray-200 font-bold text-zinc-900 text-base hover:bg-zinc-50 transition-colors duration-200 flex items-center justify-center">Contact sales</Link>
         </div>
 
       </div>

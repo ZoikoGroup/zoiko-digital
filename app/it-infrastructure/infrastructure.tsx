@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 
 export default function ManagedITServicesPage() {
   return (
@@ -25,12 +26,12 @@ export default function ManagedITServicesPage() {
             Round-the-clock monitoring, helpdesk, cloud management, and backups — so your team stays productive and your systems stay up.
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
-            <button className="px-6 py-3 bg-[#4F46E5] md:bg-fuchsia-700 hover:bg-fuchsia-800 transition rounded-xl text-white font-bold shadow-md">
+            <Link href="/request-a-demo" className="px-6 py-3 bg-[#4F46E5] md:bg-fuchsia-700 hover:bg-fuchsia-800 transition rounded-xl text-white font-bold shadow-md flex items-center justify-center">
               Get started
-            </button>
-            <button className="px-6 py-3 rounded-xl border border-gray-200 text-zinc-900 hover:bg-gray-50 transition font-bold">
+            </Link>
+            <Link href="#how-it-works" className="px-6 py-3 rounded-xl border border-gray-200 text-zinc-900 hover:bg-gray-50 transition font-bold flex items-center justify-center">
               How it works
-            </button>
+            </Link>
           </div>
         </div>
         <div className="flex-1 w-full">
@@ -90,7 +91,7 @@ export default function ManagedITServicesPage() {
 </section>
 
       {/* ================= PROCESS (HOW IT WORKS) ================= */}
-      <section className="max-w-screen-xl mx-auto px-6 py-20">
+      <section id="how-it-works" className="max-w-screen-xl mx-auto px-6 py-20">
         <h2 className="text-[#4F46E5] md:text-fuchsia-700 text-xs font-bold uppercase tracking-wider">How it works</h2>
         <h3 className="mt-2 text-zinc-900 text-3xl md:text-4xl font-extrabold">Onboarding to ongoing care</h3>
         <p className="mt-2 text-gray-600">A smooth handover and a partner that's always watching.</p>
@@ -222,9 +223,9 @@ export default function ManagedITServicesPage() {
           <p className="text-white/75 text-base mt-4 max-w-lg mx-auto relative z-10">
             Tell us about your environment and we'll propose a plan and a quote.
           </p>
-          <button className="mt-8 px-8 py-3.5 bg-white hover:bg-gray-100 rounded-xl font-bold text-sky-900 transition shadow-lg relative z-10">
+          <Link href="/request-a-demo" className="mt-8 inline-block px-8 py-3.5 bg-white hover:bg-gray-100 rounded-xl font-bold text-sky-900 transition shadow-lg relative z-10">
             Get started &rarr;
-          </button>
+          </Link>
         </div>
       </section>
 

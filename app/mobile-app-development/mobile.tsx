@@ -1,4 +1,6 @@
 import React from 'react';
+import Link from "next/link";
+
 
 export default function MobileAppDevelopmentPage() {
   return (
@@ -254,9 +256,7 @@ export default function MobileAppDevelopmentPage() {
                 <span className="text-emerald-500 font-bold">✓</span> Store submission
               </li>
             </ul>
-            <button className="w-full h-14 rounded-xl border border-gray-200 text-zinc-900 font-bold hover:bg-slate-50 transition mt-4">
-              Get a quote
-            </button>
+            <Link href="/help-support" className="w-full h-14 rounded-xl border border-gray-200 text-zinc-900 font-bold hover:bg-slate-50 transition mt-4 flex items-center justify-center">Get a quote</Link>
           </div>
 
           {/* Tier 2 (Highlighted) */}
@@ -280,9 +280,7 @@ export default function MobileAppDevelopmentPage() {
                 <span className="text-emerald-500 font-bold">✓</span> Ongoing iteration
               </li>
             </ul>
-            <button className="w-full h-14 rounded-xl bg-[#4F46E5] md:bg-fuchsia-700 hover:bg-fuchsia-800 text-white font-bold transition mt-4">
-              Talk to us
-            </button>
+            <Link href="/help-support" className="w-full h-14 rounded-xl bg-[#4F46E5] md:bg-fuchsia-700 hover:bg-fuchsia-800 text-white font-bold transition mt-4 flex items-center justify-center">Talk to us</Link>
           </div>
 
           {/* Tier 3 */}
@@ -303,9 +301,7 @@ export default function MobileAppDevelopmentPage() {
                 <span className="text-emerald-500 font-bold">✓</span> SLA support
               </li>
             </ul>
-            <button className="w-full h-14 rounded-xl border border-gray-200 text-zinc-900 font-bold hover:bg-slate-50 transition mt-4">
-              Contact sales
-            </button>
+            <Link href="/help-support" className="w-full h-14 rounded-xl border border-gray-200 text-zinc-900 font-bold hover:bg-slate-50 transition mt-4 flex items-center justify-center">Contact sales</Link>
           </div>
         </div>
       </section>

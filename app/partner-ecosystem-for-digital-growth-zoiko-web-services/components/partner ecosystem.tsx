@@ -346,11 +346,7 @@ export default function PartnersEcosystem() {
             </ul>
 
             <div className="flex flex-wrap gap-4">
-              <Link href="/partners-affiliations">
-              <button className="h-12 px-6 bg-[#207373] hover:bg-[#207373] text-white font-semibold text-base rounded-lg shadow-sm transition-colors duration-200">
-                Apply to Become a Partner
-              </button>
-              </Link>
+              <Link href="/partners-affiliations" className="h-12 px-6 bg-[#207373] hover:bg-[#207373] text-white font-semibold text-base rounded-lg shadow-sm transition-colors duration-200 flex items-center justify-center">Apply to Become a Partner</Link>
               <button className="h-12 px-6 bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 text-slate-600 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-gray-700 font-semibold text-base rounded-lg transition-colors duration-200">
                 Download Partner Program Guide
               </button>
@@ -669,12 +665,10 @@ export default function PartnersEcosystem() {
                 ></textarea>
               </div>
 
-              <button
+              <Link href="/help-support"
                 type="submit"
-                className="mt-2 w-full sm:w-56 h-12 sm:h-14 self-start bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 hover:brightness-110 text-white text-base font-semibold rounded-xl transition-all shadow-md"
-              >
-                Start Your Project
-              </button>
+                className="mt-2 w-full sm:w-56 h-12 sm:h-14 self-start bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 hover:brightness-110 text-white text-base font-semibold rounded-xl transition-all shadow-md flex items-center justify-center"
+              >Start Your Project</Link>
             </form>
           </div>
 

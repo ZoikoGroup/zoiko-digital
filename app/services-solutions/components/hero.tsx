@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 
 export default function HeroSection() {
   return (
@@ -20,12 +21,12 @@ export default function HeroSection() {
           
           {/* Action Buttons */}
           <div className="mt-6 md:mt-8 flex flex-row gap-4 justify-start">
-            <button className="h-11 md:h-12 px-6 bg-[#207373] hover:bg-[#165252] dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-sm md:text-base font-semibold rounded-lg transition-colors shadow-sm">
+            <Link href="/services-solutions" className="h-11 md:h-12 px-6 flex items-center justify-center bg-[#207373] hover:bg-[#165252] dark:bg-teal-600 dark:hover:bg-teal-500 text-white text-sm md:text-base font-semibold rounded-lg transition-colors shadow-sm">
               Explore Solutions
-            </button>
-            <button className="h-11 md:h-12 px-5 md:px-6 rounded-lg border border-[#207373] dark:border-teal-400 hover:bg-[#207373] dark:hover:bg-teal-400/10 text-[#207373] dark:text-teal-400 text-sm md:text-base font-semibold transition-colors">
+            </Link>
+            <Link href="/request-a-demo" className="h-11 md:h-12 px-5 md:px-6 flex items-center justify-center rounded-lg border border-[#207373] dark:border-teal-400 hover:bg-[#207373] dark:hover:bg-teal-400/10 text-[#207373] dark:text-teal-400 text-sm md:text-base font-semibold transition-colors">
               Book a Consultation
-            </button>
+            </Link>
           </div>
         </div>
 

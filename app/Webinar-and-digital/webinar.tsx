@@ -1,4 +1,6 @@
 import React from "react";
+import Link from "next/link";
+
 
 export default function WebinarsAndEvents() {
   return (
@@ -647,9 +649,7 @@ export default function WebinarsAndEvents() {
                  <button className="w-full h-[36px] bg-[#0c4a6e] hover:bg-[#082f49] text-white rounded-md text-sm font-normal flex items-center justify-center transition-colors">
                    Download Bio
                  </button>
-                 <button className="w-full h-[36px] bg-[#10b981] hover:bg-[#059669] text-white rounded-md text-sm font-semibold flex items-center justify-center transition-colors">
-                   Book 1:1 Session
-                 </button>
+                 <Link href="/request-a-demo" className="w-full h-[36px] bg-[#10b981] hover:bg-[#059669] text-white rounded-md text-sm font-semibold flex items-center justify-center transition-colors">Book 1:1 Session</Link>
                </div>
             </div>
 
@@ -675,9 +675,7 @@ export default function WebinarsAndEvents() {
                  <button className="w-full h-[36px] bg-[#0c4a6e] hover:bg-[#082f49] text-white rounded-md text-sm font-normal flex items-center justify-center transition-colors">
                    Download Bio
                  </button>
-                 <button className="w-full h-[36px] bg-[#10b981] hover:bg-[#059669] text-white rounded-md text-sm font-semibold flex items-center justify-center transition-colors">
-                   Book 1:1 Session
-                 </button>
+                 <Link href="/request-a-demo" className="w-full h-[36px] bg-[#10b981] hover:bg-[#059669] text-white rounded-md text-sm font-semibold flex items-center justify-center transition-colors">Book 1:1 Session</Link>
                </div>
             </div>
 
@@ -703,9 +701,7 @@ export default function WebinarsAndEvents() {
                  <button className="w-full h-[36px] bg-[#0c4a6e] hover:bg-[#082f49] text-white rounded-md text-sm font-normal flex items-center justify-center transition-colors">
                    Download Bio
                  </button>
-                 <button className="w-full h-[36px] bg-[#10b981] hover:bg-[#059669] text-white rounded-md text-sm font-semibold flex items-center justify-center transition-colors">
-                   Book 1:1 Session
-                 </button>
+                 <Link href="/request-a-demo" className="w-full h-[36px] bg-[#10b981] hover:bg-[#059669] text-white rounded-md text-sm font-semibold flex items-center justify-center transition-colors">Book 1:1 Session</Link>
                </div>
             </div>
           </div>
@@ -1114,12 +1110,10 @@ export default function WebinarsAndEvents() {
                 ></textarea>
               </div>
 
-              <button
+              <Link href="/help-support"
                 type="button"
-                className="mt-4 w-56 h-14 self-start bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm"
-              >
-                Start Your Project
-              </button>
+                className="mt-4 w-56 h-14 self-start bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm flex items-center justify-center"
+              >Start Your Project</Link>
             </form>
           </div>
 

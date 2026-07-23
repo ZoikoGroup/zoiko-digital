@@ -1,7 +1,9 @@
 'use client';
+import Link from "next/link";
 
 import React, { useState } from 'react';
 import { 
+
   Search, ShieldCheck, Server, Phone, Mail, 
   MessageSquare, Ticket, FileText, ChevronRight, 
   UploadCloud, Cloud, BarChart, ChevronUp, ChevronDown, 
@@ -50,9 +52,7 @@ export default function HelpSupportPage() {
 
           {/* Hero Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 w-full justify-center">
-            <button className="bg-teal-700 dark:bg-teal-600 text-white font-bold px-8 py-3.5 rounded-xl shadow-lg hover:bg-teal-800 dark:hover:bg-teal-700 transition-all w-full sm:w-auto">
-              Contact Support
-            </button>
+            <Link href="/help-support" className="bg-teal-700 dark:bg-teal-600 text-white font-bold px-8 py-3.5 rounded-xl shadow-lg hover:bg-teal-800 dark:hover:bg-teal-700 transition-all w-full sm:w-auto flex items-center justify-center">Contact Support</Link>
             <button className="bg-white dark:bg-gray-800 text-teal-700 dark:text-teal-400 font-bold px-8 py-3.5 rounded-xl border-2 border-teal-700 dark:border-teal-500 hover:bg-teal-50 dark:hover:bg-gray-700 transition-all w-full sm:w-auto">
               Explore Tutorials &amp; Guides
             </button>
@@ -831,12 +831,10 @@ export default function HelpSupportPage() {
                 ></textarea>
               </div>
 
-              <button
+              <Link href="/help-support"
                 type="button"
-                className="mt-4 w-56 h-14 self-start bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm"
-              >
-                Start Your Project
-              </button>
+                className="mt-4 w-56 h-14 self-start bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm flex items-center justify-center"
+              >Start Your Project</Link>
             </form>
           </div>
 

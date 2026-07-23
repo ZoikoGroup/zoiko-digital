@@ -1,5 +1,7 @@
 "use client"
 import React from 'react';
+import Link from "next/link";
+
 
 export default function PartnersPage() {
   return (
@@ -223,9 +225,7 @@ export default function PartnersPage() {
             From disruptors to global enterprises, Zoiko Digital empowers its partners to scale, innovate, and deliver impact worldwide. Join our ecosystem to accelerate growth.
           </p>
           <div className="flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4 pt-2 w-full max-w-md sm:max-w-none mx-auto">
-            <button className="w-full sm:w-auto bg-gradient-to-r from-indigo-900 via-teal-700 to-teal-500 px-6 py-3 sm:px-8 sm:py-4 rounded-lg font-bold text-sm sm:text-md shadow-lg hover:brightness-110 transition-all">
-              Apply to Become a Partner
-            </button>
+            <Link href="/partners-affiliations" className="w-full sm:w-auto bg-gradient-to-r from-indigo-900 via-teal-700 to-teal-500 px-6 py-3 sm:px-8 sm:py-4 rounded-lg font-bold text-sm sm:text-md shadow-lg hover:brightness-110 transition-all flex items-center justify-center">Apply to Become a Partner</Link>
             <button className="w-full sm:w-auto border border-white/50 hover:border-white px-6 py-3 sm:px-8 sm:py-4 rounded-lg font-bold text-sm sm:text-md bg-white/5 transition-colors">
               Contact Partnerships Team
             </button>
@@ -426,12 +426,10 @@ export default function PartnersPage() {
                 ></textarea>
               </div>
 
-              <button
+              <Link href="/help-support"
                 type="submit"
-                className="mt-2 w-full sm:w-56 h-12 sm:h-14 self-start bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 hover:brightness-110 text-white text-base font-semibold rounded-xl transition-all shadow-md"
-              >
-                Start Your Project
-              </button>
+                className="mt-2 w-full sm:w-56 h-12 sm:h-14 self-start bg-gradient-to-r from-indigo-950 via-teal-700 to-teal-400 hover:brightness-110 text-white text-base font-semibold rounded-xl transition-all shadow-md flex items-center justify-center"
+              >Start Your Project</Link>
             </form>
           </div>
 

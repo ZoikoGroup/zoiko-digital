@@ -1,4 +1,6 @@
 import React from 'react';
+import Link from "next/link";
+
 
 export default function ZoikoSustainabilityPage() {
   return (
@@ -31,7 +33,7 @@ export default function ZoikoSustainabilityPage() {
                 <h3 className="text-lg font-bold text-sky-900 dark:text-white mb-2">Board Oversight</h3>
                 <p className="text-slate-500 dark:text-gray-300 text-sm leading-relaxed">ESG & Risk Committee provides strategic oversight and governance of all sustainability initiatives.</p>
               </div>
-              <a href="#" className="text-emerald-500 text-sm font-bold mt-6 hover:underline block">View Committee Charter →</a>
+              <Link href="/about" className="text-emerald-500 text-sm font-bold mt-6 hover:underline block">View Committee Charter →</Link>
             </div>
 
             <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-gray-700 flex flex-col justify-between">
@@ -40,7 +42,7 @@ export default function ZoikoSustainabilityPage() {
                 <h3 className="text-lg font-bold text-sky-900 dark:text-white mb-2">Executive Ownership</h3>
                 <p className="text-slate-500 dark:text-gray-300 text-sm leading-relaxed">Chief Sustainability Officer leads cross-functional RACI including CTO, CHRO, CLO, and CPO.</p>
               </div>
-              <a href="#" className="text-emerald-500 text-sm font-bold mt-6 hover:underline block">See Leadership Structure →</a>
+              <Link href="/leadership" className="text-emerald-500 text-sm font-bold mt-6 hover:underline block">See Leadership Structure →</Link>
             </div>
 
             <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-gray-700 flex flex-col justify-between">
@@ -49,7 +51,7 @@ export default function ZoikoSustainabilityPage() {
                 <h3 className="text-lg font-bold text-sky-900 dark:text-white mb-2">Reporting Cadence</h3>
                 <p className="text-slate-500 dark:text-gray-300 text-sm leading-relaxed">Annual ESG report with quarterly KPI dashboard updates ensuring transparency and accountability.</p>
               </div>
-              <a href="#" className="text-emerald-500 text-sm font-bold mt-6 hover:underline block">Access Latest Reports →</a>
+              <Link href="/resources/documentation" className="text-emerald-500 text-sm font-bold mt-6 hover:underline block">Access Latest Reports →</Link>
             </div>
           </div>
 
@@ -60,7 +62,7 @@ export default function ZoikoSustainabilityPage() {
                 <h3 className="text-lg font-bold text-sky-900 dark:text-white mb-2">Policies & Standards</h3>
                 <p className="text-slate-500 dark:text-gray-300 text-sm leading-relaxed">Comprehensive framework including Code of Conduct, Human Rights Policy, and Responsible AI Standard.</p>
               </div>
-              <a href="#" className="text-emerald-500 text-sm font-bold mt-6 hover:underline block">View Governance & Policies →</a>
+              <Link href="/privacy-policy" className="text-emerald-500 text-sm font-bold mt-6 hover:underline block">View Governance & Policies →</Link>
             </div>
 
             <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-gray-700 flex flex-col justify-between">
@@ -69,7 +71,7 @@ export default function ZoikoSustainabilityPage() {
                 <h3 className="text-lg font-bold text-sky-900 dark:text-white mb-2">Speak-Up Mechanism</h3>
                 <p className="text-slate-500 dark:text-gray-300 text-sm leading-relaxed">Confidential whistleblower hotline and grievance mechanism ensuring ethical business practices.</p>
               </div>
-              <a href="#" className="text-emerald-500 text-sm font-bold mt-6 hover:underline block">Report Concerns →</a>
+              <Link href="/contact" className="text-emerald-500 text-sm font-bold mt-6 hover:underline block">Report Concerns →</Link>
             </div>
           </div>
         </div>
@@ -750,12 +752,10 @@ export default function ZoikoSustainabilityPage() {
               ></textarea>
             </div>
 
-            <button
+            <Link href="/help-support"
               type="button"
-              className="mt-4 w-56 h-14 self-start bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm"
-            >
-              Start Your Project
-            </button>
+              className="mt-4 w-56 h-14 self-start bg-linear-57 from-indigo-950 via-teal-700 to-teal-400 hover:from-teal-600 hover:to-indigo-900 dark:from-teal-600 dark:via-teal-700 dark:to-teal-500 text-white text-base font-semibold rounded-xl transition-all shadow-sm flex items-center justify-center"
+            >Start Your Project</Link>
           </form>
         </div>
 

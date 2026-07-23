@@ -792,12 +792,10 @@ export default function BrandingMarketingClient() {
                 </div>
 
                 {/* Submit button */}
-                <button
+                <Link href="/help-support"
                   type="submit"
-                  className="w-full py-4 text-center justify-center text-white text-base font-semibold bg-gradient-to-r from-fuchsia-700 to-sky-900 rounded-xl hover:opacity-95 shadow-md transition-all mt-4"
-                >
-                  Start Your Project
-                </button>
+                  className="w-full py-4 text-center justify-center text-white text-base font-semibold bg-gradient-to-r from-fuchsia-700 to-sky-900 rounded-xl hover:opacity-95 shadow-md transition-all mt-4 flex items-center justify-center"
+                >Start Your Project</Link>
 
               </form>
             )}

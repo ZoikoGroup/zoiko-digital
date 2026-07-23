@@ -1,6 +1,8 @@
 "use client";
 import Image from "next/image";
 import React from "react";
+import Link from "next/link";
+
 
 const solutions = [
   {
@@ -104,9 +106,7 @@ export default function SolutionsPortfolio() {
               </div>
 
               {/* Action Button */}
-              <button className="w-28 h-8 flex items-center justify-center rounded-md border border-[#207373] dark:border-[#207373] text-[#207373] dark:text-[#207373] text-sm font-normal transition-colors duration-200 hover:bg-fuchsia-700/5 dark:hover:bg-fuchsia-400/5 mb-1">
-                Learn More
-              </button>
+              <Link href="/about" className="w-28 h-8 flex items-center justify-center rounded-md border border-[#207373] dark:border-[#207373] text-[#207373] dark:text-[#207373] text-sm font-normal transition-colors duration-200 hover:bg-fuchsia-700/5 dark:hover:bg-fuchsia-400/5 mb-1">Learn More</Link>
             </div>
           ))}
         </div>
