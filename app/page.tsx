@@ -1,9 +1,9 @@
 import { Metadata } from "next";
-export const metadata={
+export const metadata: Metadata = {
     title:
-"Zoiko Pay | Ledger-First Payments & Treasury Platform",
+"AI & Digital Transformation Company | Zoiko Digital",
 description: 
-"Zoiko Pay is a ledger-first payments and treasury platform powering global commerce with atomic transactions, programmable risk & regulator-grade compliance"
+"Zoiko Digital is a global AI and digital transformation company delivering software development, cloud, cybersecurity and compliance solutions worldwide."
 }
 
 import Contact from "./home/components/contact";
