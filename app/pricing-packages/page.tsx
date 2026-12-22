@@ -1,16 +1,31 @@
-import { Metadata } from "next";
-import React from "react";
-import Pricing from "./Pricing";
+import type { Metadata } from "next";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import PricingPackagesClient from "./components/PricingPackagesClient";
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "Affordable Pricing Packages & Plans | Zoiko Digital",
+  title: "Pricing & Packages | Zoiko Digital",
   description:
-    "Explore affordable pricing packages and plans from Zoiko Digital for web development, cloud solutions, compliance, and digital transformation services.",
+    "Compare service packages, explore a project estimate, or request a quote tailored to your requirements.",
 };
 
 export default function PricingPackagesPage() {
   return (
-  <Pricing />
-  
+    <div className={`${plusJakartaSans.variable} ${inter.variable}`}>
+      <PricingPackagesClient />
+    </div>
   );
 }
