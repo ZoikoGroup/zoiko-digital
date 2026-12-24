@@ -1,0 +1,23 @@
+{
+  "name": "zoiko-assistant-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch src/server.ts",
+    "start": "node --env-file-if-exists=.env src/server.ts",
+    "knowledge": "node scripts/build-knowledge.ts",
+    "requests": "node --env-file-if-exists=.env scripts/requests.ts",
+    "eval": "node --env-file-if-exists=.env eval/run.ts",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5"
+  }
+}
