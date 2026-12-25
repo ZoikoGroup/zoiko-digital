@@ -40,7 +40,14 @@ export default function Composer({ inputRef, value, pending, blocked, onChange, 
           {...voice}
           disabled={blocked}
           draft={value}
-          onText={(text) => onChange(`${value.trim()} ${text}`.trim().slice(0, MAX_MESSAGE_LENGTH))}
+          onDraft={(text) => {
+            onChange(text);
+            // Keep the newest words in view as a long message grows.
+            requestAnimationFrame(() => {
+              const box = document.getElementById("zoiko-assistant-input");
+              if (box) box.scrollTop = box.scrollHeight;
+            });
+          }}
         />
       )}
 

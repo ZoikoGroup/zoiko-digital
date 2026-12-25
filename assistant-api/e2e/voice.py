@@ -15,6 +15,8 @@ results = []
 # Stands in for the browser's voice so the test can see what would be said, and tracks the microphone.
 INIT = """
 window.__said = []; window.__tracks = [];
+// Start as a browser without live recognition; the live checks install a stand-in.
+window.SpeechRecognition = undefined; window.webkitSpeechRecognition = undefined;
 let queue = [];
 Object.defineProperty(window, 'speechSynthesis', { value: {
   getVoices: () => [],
@@ -25,6 +27,17 @@ const open = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
 navigator.mediaDevices.getUserMedia = async (c) => {
   if (window.__deny) throw new DOMException('no', 'NotAllowedError');
   const s = await open(c); window.__tracks.push(...s.getTracks()); return s;
+};
+"""
+
+# Stands in for the browser's live recognition: the test decides what is "heard" and when.
+LIVE = """
+window.SpeechRecognition = class {
+  start() { window.__rec = this; this.results = []; this.open = true; }
+  stop() { if (this.open) { this.open = false; setTimeout(() => this.onend(), 20); } }
+  abort() { if (this.open) { this.open = false; setTimeout(() => { this.onerror({ error: 'aborted' }); this.onend(); }, 20); } }
+  say(...phrases) { this.onresult({ results: phrases.map((transcript) => [{ transcript }]) }); }
+  fail(error) { this.open = false; this.onerror({ error }); this.onend(); }
 };
 """
 
@@ -117,6 +130,59 @@ with sync_playwright() as p:
             audit("blocked")
             assert not errors, errors
         check(f"{width}: blocked microphone explains itself; typing still works", denied)
+        context.close()
+
+        context = browser.new_context(viewport={"width": width, "height": height}, permissions=["microphone"])
+        context.add_init_script(INIT + LIVE)
+        page = context.new_page()
+        page.goto(SITE, wait_until="networkidle", timeout=120000)
+        page.get_by_role("button", name="open Zoiko Digital Assistant").click()
+        d = page.locator("#zoiko-assistant-panel")
+        box = page.get_by_label("Your message")
+        say = lambda *phrases: page.evaluate("p => window.__rec.say(...p)", list(phrases))
+
+        def as_spoken():
+            box.fill("Hello.")
+            btn("Start voice input").click()
+            expect(d).to_contain_text("Listening")
+            say("do you")
+            expect(box).to_have_value("Hello. do you")
+            say("do you offer", "cloud services")
+            expect(box).to_have_value("Hello. do you offer cloud services")
+            expect(btn("Stop recording")).to_be_visible()  # still listening while the text shows
+            page.screenshot(path=f"{SHOTS}/voice-live-{width}.png")
+            btn("Stop recording").click()
+            expect(d).to_contain_text("Check the text, then send it.")
+            expect(d.get_by_role("list", name="Sources")).to_have_count(0)
+        check(f"{width}: words appear while speaking and are not sent", as_spoken)
+
+        def edited():
+            box.fill("")
+            btn("Start voice input").click()
+            say("first words")
+            expect(box).to_have_value("first words")
+            box.press("Enter")
+            expect(btn("Start voice input")).to_be_visible()
+            page.evaluate("window.__rec.say('first words and more')")
+            expect(box).to_have_value("")
+        check(f"{width}: sending while listening stops it and the box stays empty", edited)
+
+        def closed():
+            expect(btn("Listen")).to_be_visible(timeout=20000)
+            btn("Start voice input").click()
+            btn("Minimize assistant").click()
+            page.wait_for_function("window.__rec.open === false")
+            page.get_by_role("button", name="open Zoiko Digital Assistant").click()
+        check(f"{width}: minimising stops live recognition", closed)
+
+        def fallback():
+            btn("Start voice input").click()
+            page.evaluate("window.__rec.fail('network')")
+            expect(d).to_contain_text("Listening")
+            page.wait_for_timeout(900)
+            btn("Stop recording").click()
+            expect(box).to_have_value("Do you offer managed IT services?", timeout=10000)
+        check(f"{width}: falls back to recording when live recognition is unavailable", fallback)
         context.close()
     browser.close()
 

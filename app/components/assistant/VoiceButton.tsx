@@ -2,11 +2,33 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LoaderCircle, Mic, Square } from "lucide-react";
-import { AUDIO_TYPES, MAX_RECORDING_SECONDS } from "../../../shared/assistant/catalog";
+import { AUDIO_TYPES, MAX_MESSAGE_LENGTH, MAX_RECORDING_SECONDS } from "../../../shared/assistant/catalog";
 import { transcribe } from "./api";
 import { stopSpeaking } from "./speech";
 
+/** The browser's own speech recognition, which writes words as they are spoken. Not in every browser. */
+interface Recognition {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+type SpeechWindow = { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
+
+const recognitionType = () =>
+  (window as unknown as SpeechWindow).SpeechRecognition ?? (window as unknown as SpeechWindow).webkitSpeechRecognition;
 const canRecord = () => typeof window.MediaRecorder !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia);
+const canDictate = () => Boolean(recognitionType()) || canRecord();
+const joined = (before: string, spoken: string) => `${before} ${spoken}`.trim().slice(0, MAX_MESSAGE_LENGTH);
+
+const BLOCKED = "Microphone access is blocked. Allow it in your browser, or type instead.";
+const NO_MICROPHONE = "No working microphone was found. Please type instead.";
+const NOT_HEARD = "I didn’t catch that. Please try again or type.";
 const never = () => () => {};
 const CHECK_HINT = "Check the text, then send it.";
 
@@ -17,32 +39,48 @@ interface Props {
   /** What is in the message box now. */
   draft: string;
   ensureSession: () => Promise<string>;
-  onText: (text: string) => void;
+  /** Replaces what is in the message box. */
+  onDraft: (value: string) => void;
 }
 
-/** Records a short message and turns it into text for the visitor to check before sending. */
-export default function VoiceButton({ active, disabled, draft, ensureSession, onText }: Props) {
-  const supported = useSyncExternalStore(never, canRecord, () => false);
+/**
+ * Turns speech into text for the visitor to check before sending. Where the browser can recognise
+ * speech, words appear while they are spoken. Elsewhere a short recording is transcribed after stop.
+ */
+export default function VoiceButton({ active, disabled, draft, ensureSession, onDraft }: Props) {
+  const supported = useSyncExternalStore(never, canDictate, () => false);
   const [state, setState] = useState<"idle" | "starting" | "recording" | "working">("idle");
   const [notice, setNotice] = useState("");
   const recorder = useRef<MediaRecorder | null>(null);
   const discard = useRef(false);
+  const live = useRef<Recognition | null>(null);
+  /** What live recognition last put in the box. Anything else there means the visitor changed it. */
+  const written = useRef("");
+  const liveFailed = useRef(false);
   const wanted = useRef(active);
   // The box may have been edited while the recording was being processed.
-  const deliver = useRef(onText);
+  const latest = useRef({ draft, onDraft });
   useEffect(() => {
-    deliver.current = onText;
+    latest.current = { draft, onDraft };
     wanted.current = active;
   });
+
+  // Sending or typing during live recognition ends it, so later words don't overwrite the box.
+  useEffect(() => {
+    if (!live.current || draft === written.current) return;
+    live.current.abort();
+  }, [draft]);
 
   useEffect(() => {
     if (active) return;
     discard.current = true;
+    live.current?.abort();
     if (recorder.current?.state === "recording") recorder.current.stop();
   }, [active]);
   useEffect(
     () => () => {
       discard.current = true;
+      live.current?.abort();
       if (recorder.current?.state === "recording") recorder.current.stop();
     },
     [],
@@ -54,20 +92,76 @@ export default function VoiceButton({ active, disabled, draft, ensureSession, on
     return () => clearTimeout(timer);
   }, [notice]);
 
-  async function start() {
+  function start() {
     setNotice("");
-    setState("starting");
     stopSpeaking();
+    const Type = recognitionType();
+    if (Type && !(liveFailed.current && canRecord())) dictate(new Type());
+    else void record();
+  }
+
+  function stop() {
+    if (live.current) live.current.stop();
+    else recorder.current?.stop();
+  }
+
+  function dictate(recognition: Recognition) {
+    const before = draft.trim();
+    let heard = false;
+    let failure = "";
+    written.current = draft;
+    recognition.lang = navigator.language.startsWith("en") ? navigator.language : "en-US";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.onresult = (event) => {
+      if (live.current !== recognition || latest.current.draft !== written.current) return;
+      const spoken = Array.from(event.results, (result) => result[0].transcript.trim()).join(" ").trim();
+      if (!spoken) return;
+      heard = true;
+      written.current = joined(before, spoken);
+      latest.current = { ...latest.current, draft: written.current };
+      latest.current.onDraft(written.current);
+    };
+    recognition.onerror = (event) => {
+      failure = event.error;
+    };
+    const limit = setTimeout(() => recognition.stop(), MAX_RECORDING_SECONDS * 1000);
+    recognition.onend = () => {
+      clearTimeout(limit);
+      if (live.current !== recognition) return;
+      live.current = null;
+      setState("idle");
+      if (failure === "aborted") return;
+      if (heard) setNotice(CHECK_HINT);
+      else if (failure === "not-allowed") setNotice(BLOCKED);
+      else if (failure === "audio-capture") setNotice(NO_MICROPHONE);
+      else if (failure && failure !== "no-speech") {
+        // The browser's speech service can't be reached here, so record instead.
+        liveFailed.current = true;
+        if (canRecord() && wanted.current) void record();
+        else setNotice("Voice input isn’t available right now. Please type instead.");
+      } else setNotice(NOT_HEARD);
+    };
+    try {
+      recognition.start();
+    } catch {
+      clearTimeout(limit);
+      liveFailed.current = true;
+      void record();
+      return;
+    }
+    live.current = recognition;
+    setState("recording");
+  }
+
+  async function record() {
+    setState("starting");
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (error) {
       setState("idle");
-      setNotice(
-        (error as Error).name === "NotAllowedError"
-          ? "Microphone access is blocked. Allow it in your browser, or type instead."
-          : "No working microphone was found. Please type instead.",
-      );
+      setNotice((error as Error).name === "NotAllowedError" ? BLOCKED : NO_MICROPHONE);
       return;
     }
     const release = () => stream.getTracks().forEach((track) => track.stop());
@@ -96,8 +190,8 @@ export default function VoiceButton({ active, disabled, draft, ensureSession, on
       try {
         const { text } = await transcribe(await ensureSession(), new Blob(chunks, { type }));
         if (discard.current) return;
-        if (text) deliver.current(text);
-        setNotice(text ? CHECK_HINT : "I didn’t catch that. Please try again or type.");
+        if (text) latest.current.onDraft(joined(latest.current.draft.trim(), text));
+        setNotice(text ? CHECK_HINT : NOT_HEARD);
       } catch {
         setNotice("Voice input isn’t available right now. Please type instead.");
       } finally {
@@ -122,7 +216,7 @@ export default function VoiceButton({ active, disabled, draft, ensureSession, on
       <button
         type="button"
         disabled={busy || (disabled && !recording)}
-        onClick={() => (recording ? recorder.current?.stop() : void start())}
+        onClick={recording ? stop : start}
         aria-label={recording ? "Stop recording" : "Start voice input"}
         title={recording ? "Stop recording" : "Start voice input"}
         className={`flex size-11 items-center justify-center rounded-lg border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007C83] disabled:opacity-60 ${

@@ -487,7 +487,7 @@ export default function AssistantPanel({ open, onMinimize, onClose }: Props) {
         <p id="zoiko-assistant-disclaimer" className="mt-2 text-center text-[0.6875rem] leading-4 text-slate-600">
           AI can make mistakes. Don’t share passwords or confidential information.{" "}
           {answersEnabled && "Typed questions are processed by a third-party AI service. "}
-          {voiceEnabled && "So are voice recordings, which we don’t keep. "}
+          {voiceEnabled && "Voice input may be processed by your browser’s speech service or ours; we don’t keep audio. "}
           <Link href={ROUTES.privacy} className="underline" onClick={handleNavigate}>
             Privacy &amp; responsible use
           </Link>
