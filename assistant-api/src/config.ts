@@ -48,10 +48,13 @@ export interface ServerConfig {
     | ({ model: string; effort: "low" | "medium" | "high" } & (
         | { provider: "anthropic" }
         | { provider: "groq"; apiKey: string }
+        | { provider: "gemini"; apiKey: string }
       ))
     | null;
   /** Speech-to-text for the microphone. Needs Groq. */
   voice: boolean;
+  /** The Groq key, which transcribes recordings whichever provider writes the answers. */
+  transcriptionKey?: string;
   /** Encrypted database. Null means no comments are collected and the form is off. */
   storage: StorageConfig | null;
   /** Null switches the consultation form off. */
@@ -165,14 +168,17 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     throw new Error("ASSISTANT_EFFORT must be low, medium or high.");
   }
   // ASSISTANT_ANSWERS=true covers credentials the SDK finds on its own, such as an `ant auth login` profile.
-  // A Groq key selects Groq; otherwise Claude is used.
+  // A Gemini key selects Gemini, then a Groq key selects Groq; otherwise Claude is used.
+  const geminiKey = env.GEMINI_API_KEY;
   const groqKey = env.GROQ_API_KEY;
   const answersOn =
     env.ASSISTANT_ANSWERS === "true" ||
-    (env.ASSISTANT_ANSWERS !== "false" && Boolean(groqKey || env.ANTHROPIC_API_KEY || env.ANTHROPIC_AUTH_TOKEN));
+    (env.ASSISTANT_ANSWERS !== "false" && Boolean(geminiKey || groqKey || env.ANTHROPIC_API_KEY || env.ANTHROPIC_AUTH_TOKEN));
   const answers: ServerConfig["answers"] = !answersOn
     ? null
-    : groqKey
+    : geminiKey
+      ? { provider: "gemini", apiKey: geminiKey, model: env.ASSISTANT_MODEL || "gemini-4-hydrogen", effort }
+      : groqKey
       ? { provider: "groq", apiKey: groqKey, model: env.ASSISTANT_MODEL || "openai/gpt-oss-120b", effort }
       : { provider: "anthropic", model: env.ASSISTANT_MODEL || "claude-opus-5-6", effort };
 
@@ -208,6 +214,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     controlFile: env.ASSISTANT_CONTROL_FILE || null,
     metricsToken,
     answers,
-    voice: answers?.provider === "groq" && env.ASSISTANT_VOICE !== "false",
+    voice: answers !== null && Boolean(groqKey) && env.ASSISTANT_VOICE !== "false",
+    transcriptionKey: groqKey,
   };
 }

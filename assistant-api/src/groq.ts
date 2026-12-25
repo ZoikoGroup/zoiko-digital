@@ -11,7 +11,7 @@ const TRANSCRIBE_URL = "https://api.groq.com/openai/v1/audio/transcriptions";
 /** Longest wait worth making a visitor sit through when the per-minute limit is hit. */
 const MAX_RETRY_WAIT_S = 8;
 
-const CITING = `The documents are numbered. End every sentence that relies on a document with that document's number in square brackets, before the full stop, like this [1]. An answer without these numbers is discarded. Use no other brackets. Never name a certification or audit standard such as ISO or SOC, even if a document mentions one.`;
+export const CITING = `The documents are numbered. End every sentence that relies on a document with that document's number in square brackets, before the full stop, like this [1]. An answer without these numbers is discarded. Use no other brackets. Never name a certification or audit standard such as ISO or SOC, even if a document mentions one.`;
 
 const MARKER = /\s*(?:\[\s*(\d+(?:\s*,\s*\d+)*)\s*\]|【\s*(\d+)[^】]{0,40}】)/g;
 /** Trailing text that could still turn into a marker. */

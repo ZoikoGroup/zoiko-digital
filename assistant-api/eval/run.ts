@@ -12,7 +12,7 @@ import cases from "./cases.json" with { type: "json" };
 
 const config = loadConfig();
 if (!config.answers) {
-  console.error("No model credentials. Set GROQ_API_KEY or ANTHROPIC_API_KEY in assistant-api/.env, or ASSISTANT_ANSWERS=true after `ant auth login`.");
+  console.error("No model credentials. Set GEMINI_API_KEY, GROQ_API_KEY or ANTHROPIC_API_KEY in assistant-api/.env, or ASSISTANT_ANSWERS=true after `ant auth login`.");
   process.exit(1);
 }
 const answerer = { model: createModel(config.answers), search: createRetriever(loadKnowledge()) };

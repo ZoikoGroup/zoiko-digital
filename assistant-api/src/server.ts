@@ -39,7 +39,7 @@ const deliverTickets =
     : undefined;
 const app = createApp(config, {
   answerer,
-  transcribe: config.voice && config.answers?.provider === "groq" ? createGroqTranscriber(config.answers) : undefined,
+  transcribe: config.voice ? createGroqTranscriber({ apiKey: config.transcriptionKey! }) : undefined,
   log,
   support: { status: createStatusSource(config.support), guides: loadGuides() },
   portal:

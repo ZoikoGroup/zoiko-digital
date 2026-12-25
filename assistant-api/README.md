@@ -165,15 +165,26 @@ To try it locally, `npm run assistant:e2e -- support` uses a made-up identity pr
 
 ## Voice
 
-**Microphone** (needs Groq): the browser records up to 60 seconds, the API passes it to Groq's `whisper-large-v3-turbo`
-and puts the text in the message box for the visitor to check. Audio and text are not stored or logged. Browsers only
-allow the microphone over HTTPS (or on localhost), and the site must not send a `Permissions-Policy` that blocks it.
+**Microphone:** the text appears in the message box for the visitor to check, up to 60 seconds at a time.
+
+- Where the browser has speech recognition (Chrome, Edge, Safari), words appear as they are spoken. The browser sends the
+  audio to its maker's speech service (for example Google or Apple), not to this API. **The privacy notice must say so.**
+- Otherwise (for example Firefox), or if that service can't be reached, the browser records and the API passes the audio
+  to Groq's `whisper-large-v3-turbo` after stop.
+
+This API stores and logs no audio or text from voice input. The button is shown only when voice is enabled here (needs
+Groq). Browsers only allow the microphone over HTTPS (or on localhost), and the site must not send a
+`Permissions-Policy` that blocks it.
 
 **Speaker:** answers are read with the browser's own voice. Nothing is sent to this API.
 
 ## Data
 
-**Model provider.** With `GROQ_API_KEY` set, typed questions and website passages go to Groq instead of Anthropic; check Groq's
+**Model provider.** With `GEMINI_API_KEY` set, typed questions and website passages go to Google
+([`src/gemini.ts`](src/gemini.ts)); name it in the privacy notice. Requests set `store: false`. **Use a paid-tier key:**
+Google says it uses free-tier content to improve its products. Sources are tagged by the model, as with Groq.
+
+Without a Gemini key, with `GROQ_API_KEY` set, typed questions and website passages go to Groq instead of Anthropic; check Groq's
 retention terms and name it in the privacy notice. Groq has no citation feature, so the model tags its own sources
 ([`src/groq.ts`](src/groq.ts)), which is weaker evidence than Claude's citations. Check the account's rate limits before launch.
 
@@ -192,11 +203,12 @@ outcomes, timings, token counts, ratings and request references, never message t
 | `ASSISTANT_ENABLED` | API | `true` | `false` is the kill switch |
 | `TRUST_PROXY` | API | `false` | Read client IP from `X-Forwarded-For` |
 | `NODE_ENV` | API | | `production` marks cookies `Secure` |
-| `GROQ_API_KEY` | API | | Switches on AI answers using Groq (takes precedence over Claude) |
+| `GEMINI_API_KEY` | API | | Switches on AI answers using Google Gemini (takes precedence over Groq and Claude) |
+| `GROQ_API_KEY` | API | | Switches on AI answers using Groq (takes precedence over Claude) and voice recordings |
 | `ANTHROPIC_API_KEY` | API | | Switches on AI answers using Claude |
 | `ASSISTANT_ANSWERS` | API | automatic | `true` or `false` to force AI answers on or off |
-| `ASSISTANT_VOICE` | API | on with Groq | `false` switches the microphone off |
-| `ASSISTANT_MODEL` | API | `openai/gpt-oss-120b` (Groq), `claude-opus-5-6` (Claude) | Model used for answers |
+| `ASSISTANT_VOICE` | API | on with a Groq key | `false` switches the microphone off |
+| `ASSISTANT_MODEL` | API | `gemini-4-hydrogen` (Gemini), `openai/gpt-oss-120b` (Groq), `claude-opus-5-6` (Claude) | Model used for answers |
 | `ASSISTANT_EFFORT` | API | `low` | `low`, `medium` or `high` |
 | `INTAKE_ENABLED` | API | `true` | `false` switches the consultation form off |
 | `CRM_WEBHOOK_URL` | API | | Where requests are delivered (https in production) |

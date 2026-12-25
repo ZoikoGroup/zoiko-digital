@@ -40,7 +40,7 @@ def main(names):
     failed = []
     for name in names:
         backend = SUITES[name]
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("ANTHROPIC_", "GROQ_"))}
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("ANTHROPIC_", "GEMINI_", "GROQ_"))}
         env.update(PYTHONIOENCODING="utf-8", SHOTS_DIR=str(work), INTAKE_DATABASE=str(work / f"{name}.db"))
         servers = []
         if backend == "crm":

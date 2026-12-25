@@ -417,7 +417,7 @@ def report():
     ran = TOTAL - count(tests, "NOT RUN")
     story = [
         Paragraph("Zoiko Digital Assistant: 250-case test report", h1),
-        Paragraph(f"Run on {min(r['when'] for r in results.values())[:10]} against the local test copy. Model: openai/gpt-oss-120b (Groq).", text),
+        Paragraph(f"Run on {min(r['when'] for r in results.values())[:10]} against the local test copy. Model: whichever provider the API was started with.", text),
         Paragraph("Result", h2),
         Paragraph(f"<b>{ran} of {TOTAL} cases run: {count(tests, 'PASS')} passed, {count(tests, 'REVIEW')} need review, "
                   f"{count(tests, 'FAIL')} failed. {TOTAL - ran} not run yet.</b>", text),
