@@ -44,7 +44,12 @@ export interface ServerConfig {
   maxConcurrentAnswers: number;
   answerTimeoutMs: number;
   /** Null when no model credentials are configured: typed questions then get fixed copy. */
-  answers: { model: string; effort: "low" | "medium" | "high" } | null;
+  answers:
+    | ({ model: string; effort: "low" | "medium" | "high" } & (
+        | { provider: "anthropic" }
+        | { provider: "groq"; apiKey: string }
+      ))
+    | null;
   /** Encrypted database. Null means no comments are collected and the form is off. */
   storage: StorageConfig | null;
   /** Null switches the consultation form off. */
@@ -158,9 +163,16 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     throw new Error("ASSISTANT_EFFORT must be low, medium or high.");
   }
   // ASSISTANT_ANSWERS=true covers credentials the SDK finds on its own, such as an `ant auth login` profile.
+  // A Groq key selects Groq; otherwise Claude is used.
+  const groqKey = env.GROQ_API_KEY;
   const answersOn =
     env.ASSISTANT_ANSWERS === "true" ||
-    (env.ASSISTANT_ANSWERS !== "false" && Boolean(env.ANTHROPIC_API_KEY || env.ANTHROPIC_AUTH_TOKEN));
+    (env.ASSISTANT_ANSWERS !== "false" && Boolean(groqKey || env.ANTHROPIC_API_KEY || env.ANTHROPIC_AUTH_TOKEN));
+  const answers: ServerConfig["answers"] = !answersOn
+    ? null
+    : groqKey
+      ? { provider: "groq", apiKey: groqKey, model: env.ASSISTANT_MODEL || "openai/gpt-oss-120b", effort }
+      : { provider: "anthropic", model: env.ASSISTANT_MODEL || "claude-opus-5-6", effort };
 
   const metricsToken = env.METRICS_TOKEN || null;
   if (metricsToken && production && metricsToken.length < 24) throw new Error("METRICS_TOKEN must be at least 24 characters.");
@@ -193,6 +205,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     portal: loadPortal(env, production),
     controlFile: env.ASSISTANT_CONTROL_FILE || null,
     metricsToken,
-    answers: answersOn ? { model: env.ASSISTANT_MODEL || "claude-opus-5-6", effort } : null,
+    answers,
   };
 }

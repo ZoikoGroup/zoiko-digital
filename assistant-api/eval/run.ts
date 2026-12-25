@@ -1,25 +1,27 @@
 /**
- * Asks the real model every case and checks the outcome. This calls the Claude API and costs money.
+ * Asks the real model every case and checks the outcome. This calls the model provider and may cost money.
+ * On a small quota set EVAL_PAUSE_MS to space the questions out.
  * Usage: npm --prefix assistant-api run eval
  */
 import { generateAnswer } from "../src/answer.ts";
 import { loadConfig } from "../src/config.ts";
 import { createRetriever, loadKnowledge } from "../src/knowledge.ts";
-import { createAnthropicModel } from "../src/model.ts";
+import { createModel } from "../src/provider.ts";
 import { routedReply } from "../src/replies.ts";
 import cases from "./cases.json" with { type: "json" };
 
 const config = loadConfig();
 if (!config.answers) {
-  console.error("No model credentials. Set ANTHROPIC_API_KEY in assistant-api/.env, or ASSISTANT_ANSWERS=true after `ant auth login`.");
+  console.error("No model credentials. Set GROQ_API_KEY or ANTHROPIC_API_KEY in assistant-api/.env, or ASSISTANT_ANSWERS=true after `ant auth login`.");
   process.exit(1);
 }
-const answerer = { model: createAnthropicModel(config.answers), search: createRetriever(loadKnowledge()) };
+const answerer = { model: createModel(config.answers), search: createRetriever(loadKnowledge()) };
 
 let failed = 0;
 let tokensIn = 0;
 let tokensOut = 0;
 for (const testCase of cases) {
+  await new Promise((resolve) => setTimeout(resolve, Number(process.env.EVAL_PAUSE_MS ?? 0)));
   const started = Date.now();
   const routed = routedReply(testCase.question);
   const answer = routed

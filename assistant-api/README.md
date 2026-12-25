@@ -165,6 +165,10 @@ To try it locally, `npm run assistant:e2e -- support` uses a made-up identity pr
 
 ## Data
 
+**Model provider.** With `GROQ_API_KEY` set, typed questions and website passages go to Groq instead of Anthropic; check Groq's
+retention terms and name it in the privacy notice. Groq has no citation feature, so the model tags its own sources
+([`src/groq.ts`](src/groq.ts)), which is weaker evidence than Claude's citations. Check the account's rate limits before launch.
+
 The last few exchanges are held in memory for follow-up questions and are gone when the session expires or the server
 restarts. Typed questions and website passages are sent to Anthropic; the default model requires 30-day data retention
 on the Anthropic account. Consultation requests and feedback are stored as described above. Logs hold
@@ -180,9 +184,10 @@ outcomes, timings, token counts, ratings and request references, never message t
 | `ASSISTANT_ENABLED` | API | `true` | `false` is the kill switch |
 | `TRUST_PROXY` | API | `false` | Read client IP from `X-Forwarded-For` |
 | `NODE_ENV` | API | | `production` marks cookies `Secure` |
-| `ANTHROPIC_API_KEY` | API | | Switches on AI answers |
+| `GROQ_API_KEY` | API | | Switches on AI answers using Groq (takes precedence over Claude) |
+| `ANTHROPIC_API_KEY` | API | | Switches on AI answers using Claude |
 | `ASSISTANT_ANSWERS` | API | automatic | `true` or `false` to force AI answers on or off |
-| `ASSISTANT_MODEL` | API | `claude-opus-5-6` | Model used for answers |
+| `ASSISTANT_MODEL` | API | `openai/gpt-oss-120b` (Groq), `claude-opus-5-6` (Claude) | Model used for answers |
 | `ASSISTANT_EFFORT` | API | `low` | `low`, `medium` or `high` |
 | `INTAKE_ENABLED` | API | `true` | `false` switches the consultation form off |
 | `CRM_WEBHOOK_URL` | API | | Where requests are delivered (https in production) |

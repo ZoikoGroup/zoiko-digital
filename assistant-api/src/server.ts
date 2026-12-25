@@ -5,7 +5,7 @@ import { fileControls } from "./controls.ts";
 import { createDelivery, webhookSender } from "./delivery.ts";
 import { createIntake } from "./intake.ts";
 import { createRetriever, loadKnowledge } from "./knowledge.ts";
-import { createAnthropicModel } from "./model.ts";
+import { createModel } from "./provider.ts";
 import { createStore } from "./store.ts";
 import { loadGuides } from "./support/guides.ts";
 import { createHandoffs } from "./support/handoffs.ts";
@@ -14,7 +14,7 @@ import { createStatusSource } from "./support/status.ts";
 
 const config = loadConfig();
 const answerer = config.answers
-  ? { model: createAnthropicModel(config.answers), search: createRetriever(loadKnowledge()) }
+  ? { model: createModel(config.answers), search: createRetriever(loadKnowledge()) }
   : undefined;
 const log = (event: Record<string, unknown>) => console.log(JSON.stringify(event));
 

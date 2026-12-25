@@ -12,13 +12,17 @@ const FORBIDDEN: RegExp[] = [
   /https?:\/\/|www\./i,
 ];
 
-export function breaksPolicy(text: string): boolean {
+/** Models write "ISO 27001" with non-breaking spaces and hyphens, which must not slip past the patterns. */
+const plain = (text: string) => text.normalize("NFKC").replace(/[\u2010-\u2015\u2212]/g, "-");
+
+export function breaksPolicy(raw: string): boolean {
+  const text = plain(raw);
   if (FORBIDDEN.some((pattern) => pattern.test(text))) return true;
   const emails = text.match(/[\w.+-]+@[\w-]+\.[\w.-]*\w/g) ?? [];
   return emails.some((email) => email.toLowerCase() !== CONTACT_EMAIL);
 }
 
-const numbers = (text: string): string[] => (text.match(/\d+(?:[.,]\d+)*/g) ?? []).map((n) => n.replaceAll(",", ""));
+const numbers = (text: string): string[] => (plain(text).match(/\d+(?:[.,]\d+)*/g) ?? []).map((n) => n.replaceAll(",", ""));
 
 /** Every figure in the answer must appear in a passage the answer cites. */
 export function hasUnsupportedNumbers(answer: string, cited: string[]): boolean {
