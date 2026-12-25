@@ -52,6 +52,7 @@ export function useConversation() {
   const online = useSyncExternalStore(subscribeToNetwork, () => navigator.onLine, () => true);
   const [feedbackDetailsEnabled, setFeedbackDetailsEnabled] = useState(false);
   const [answersEnabled, setAnswersEnabled] = useState(false);
+  const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [consultationsEnabled, setConsultationsEnabled] = useState(false);
   const [support, setSupport] = useState({ triage: false, portal: false });
 
@@ -59,6 +60,7 @@ export function useConversation() {
     fetchConfig(signal).then(
       (config) => {
         setAnswersEnabled(config.answersEnabled);
+        setVoiceEnabled(config.enabled && config.voiceEnabled);
         setConsultationsEnabled(config.enabled && config.consultationsEnabled);
         setSupport({ triage: config.enabled && config.supportEnabled, portal: config.enabled && config.portalEnabled });
         setFeedbackDetailsEnabled(config.feedbackDetailsEnabled);
@@ -246,6 +248,7 @@ export function useConversation() {
     state,
     online,
     answersEnabled,
+    voiceEnabled,
     consultationsEnabled,
     support,
     feedbackDetailsEnabled,

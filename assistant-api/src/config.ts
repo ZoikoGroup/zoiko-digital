@@ -50,6 +50,8 @@ export interface ServerConfig {
         | { provider: "groq"; apiKey: string }
       ))
     | null;
+  /** Speech-to-text for the microphone. Needs Groq. */
+  voice: boolean;
   /** Encrypted database. Null means no comments are collected and the form is off. */
   storage: StorageConfig | null;
   /** Null switches the consultation form off. */
@@ -206,5 +208,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     controlFile: env.ASSISTANT_CONTROL_FILE || null,
     metricsToken,
     answers,
+    voice: answers?.provider === "groq" && env.ASSISTANT_VOICE !== "false",
   };
 }

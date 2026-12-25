@@ -39,6 +39,7 @@ const feed = () => ({
 const app = createApp(loadConfig(), {
   answerer: { model, search: createRetriever(loadKnowledge()) },
   reviews: store,
+  transcribe: async (audio) => (audio.length > 0 ? "Do you offer managed IT services?" : ""),
   intake: createIntake(store),
   support: {
     status: createStatusSource(

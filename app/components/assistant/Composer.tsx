@@ -1,6 +1,7 @@
 import type { KeyboardEvent, Ref } from "react";
 import { SendHorizontal, Square } from "lucide-react";
 import { MAX_MESSAGE_LENGTH } from "../../../shared/assistant/catalog";
+import VoiceButton from "./VoiceButton";
 
 const COUNTER_FROM = MAX_MESSAGE_LENGTH - 200;
 
@@ -12,9 +13,11 @@ interface Props {
   onChange: (value: string) => void;
   onSend: () => void;
   onStop: () => void;
+  /** Shown when recordings can be turned into text. */
+  voice?: { active: boolean; ensureSession: () => Promise<string> };
 }
 
-export default function Composer({ inputRef, value, pending, blocked, onChange, onSend, onStop }: Props) {
+export default function Composer({ inputRef, value, pending, blocked, onChange, onSend, onStop, voice }: Props) {
   const canSend = value.trim().length > 0 && !pending && !blocked;
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -32,6 +35,15 @@ export default function Composer({ inputRef, value, pending, blocked, onChange, 
         if (canSend) onSend();
       }}
     >
+      {voice && (
+        <VoiceButton
+          {...voice}
+          disabled={blocked}
+          draft={value}
+          onText={(text) => onChange(`${value.trim()} ${text}`.trim().slice(0, MAX_MESSAGE_LENGTH))}
+        />
+      )}
+
       <div className="relative min-w-0 flex-1">
         <label htmlFor="zoiko-assistant-input" className="sr-only">
           Your message

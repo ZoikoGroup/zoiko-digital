@@ -130,6 +130,20 @@ export const sendSupportEvent = (sessionId: string, event: SupportEvent) =>
 export const createHandoff = (sessionId: string, handoff: HandoffRequest) =>
   request<HandoffResponse>(sessionPath(sessionId, "support-handoffs"), undefined, handoff);
 
+export function transcribe(sessionId: string, audio: Blob): Promise<{ text: string }> {
+  return withTimeout(30_000, undefined, async (signal) => {
+    const response = await fetch(`${API_BASE_URL}${sessionPath(sessionId, "transcriptions")}`, {
+      method: "POST",
+      headers: { "Content-Type": audio.type.split(";")[0], [CLIENT_HEADER]: "web" },
+      body: audio,
+      credentials: "include",
+      signal,
+    });
+    if (!response.ok) throw await toApiError(response);
+    return (await response.json()) as { text: string };
+  });
+}
+
 export type FinalEvent = Extract<StreamEvent, { type: "final" }>;
 
 /** Sends a message and reads the event stream until the validated final answer arrives. */

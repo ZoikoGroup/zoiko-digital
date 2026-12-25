@@ -4,6 +4,8 @@ import { ROUTES, SOURCES, type ReplyAction, type SourceId } from "../../../share
 import type { FeedbackRequest } from "../../../shared/assistant/lifecycle";
 import AnswerTools from "./AnswerTools";
 import AssistantAvatar from "./AssistantAvatar";
+import ListenButton from "./ListenButton";
+import { spokenText } from "./speech";
 import type { Turn, UserTurn } from "./state";
 
 const formatTime = (at: number) => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(at);
@@ -137,7 +139,10 @@ export default function MessageList({ turns, busy, feedbackDetailsEnabled, onRet
               {turn.outcome === "answered" && (
                 <AnswerTools turn={turn} detailsEnabled={feedbackDetailsEnabled} onRate={onRate} />
               )}
-              <p className="mt-1 text-[0.6875rem] text-slate-500">{formatTime(turn.at)}</p>
+              <div className="mt-1 flex items-center gap-2">
+                <p className="text-[0.6875rem] text-slate-500">{formatTime(turn.at)}</p>
+                <ListenButton id={turn.id} text={spokenText(turn.reply)} />
+              </div>
             </div>
           </div>
         ),

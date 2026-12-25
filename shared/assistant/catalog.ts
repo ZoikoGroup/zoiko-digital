@@ -8,6 +8,10 @@ export const API_PREFIX = "/api/v1/public-assistant";
 export const CONFIG_VERSION = "2026-12-25.2";
 export const CLIENT_HEADER = "x-assistant-client";
 export const MAX_MESSAGE_LENGTH = 2000;
+export const MAX_RECORDING_SECONDS = 60;
+/** Room for a minute of speech in the formats browsers record. */
+export const MAX_AUDIO_BYTES = 1_500_000;
+export const AUDIO_TYPES = ["audio/webm", "audio/ogg", "audio/mp4", "audio/wav"] as const;
 export const CONTACT_EMAIL = "hello@zoikodigital.com";
 
 /** Server-owned allowlist. Only destinations that exist today belong here. */
@@ -147,6 +151,8 @@ export interface ConfigResponse {
   supportedLocales: string[];
   /** True when typed questions are answered by an AI model. */
   answersEnabled: boolean;
+  /** Recordings can be turned into text. */
+  voiceEnabled: boolean;
   /** True when the consultation form can accept requests. */
   consultationsEnabled: boolean;
   /** True when comments and answer reports can be stored for review. */

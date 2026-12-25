@@ -7,6 +7,7 @@ import { createIntake } from "./intake.ts";
 import { createRetriever, loadKnowledge } from "./knowledge.ts";
 import { createModel } from "./provider.ts";
 import { createStore } from "./store.ts";
+import { createGroqTranscriber } from "./groq.ts";
 import { loadGuides } from "./support/guides.ts";
 import { createHandoffs } from "./support/handoffs.ts";
 import { createIdentityProvider } from "./support/identity.ts";
@@ -38,6 +39,7 @@ const deliverTickets =
     : undefined;
 const app = createApp(config, {
   answerer,
+  transcribe: config.voice && config.answers?.provider === "groq" ? createGroqTranscriber(config.answers) : undefined,
   log,
   support: { status: createStatusSource(config.support), guides: loadGuides() },
   portal:

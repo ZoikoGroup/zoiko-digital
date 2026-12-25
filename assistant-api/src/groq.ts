@@ -7,6 +7,7 @@
 import { SYSTEM_PROMPT, type AnswerModel, type ModelHandlers } from "./model.ts";
 
 const URL_ = "https://api.groq.com/openai/v1/chat/completions";
+const TRANSCRIBE_URL = "https://api.groq.com/openai/v1/audio/transcriptions";
 /** Longest wait worth making a visitor sit through when the per-minute limit is hit. */
 const MAX_RETRY_WAIT_S = 8;
 
@@ -123,3 +124,28 @@ export function createGroqModel({ model, effort, apiKey, fetch: send = fetch }: 
     return { ...filter.finish(), complete: finish === "stop", usage };
   };
 }
+
+/** Turns one short recording into text. The audio is passed through and never stored here. */
+export function createGroqTranscriber({ apiKey, fetch: send = fetch }: { apiKey: string; fetch?: typeof fetch }) {
+  return async (audio: Buffer, type: string, signal: AbortSignal): Promise<string> => {
+    const form = new FormData();
+    form.set("file", new Blob([new Uint8Array(audio)], { type }), `speech.${type.split("/")[1]}`);
+    form.set("model", "whisper-large-v3-turbo");
+    form.set("language", "en");
+    form.set("response_format", "verbose_json");
+
+    const response = await send(TRANSCRIBE_URL, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}` },
+      body: form,
+      signal,
+    });
+    if (!response.ok) throw Object.assign(new Error("Transcription failed."), { name: "GroqError", status: response.status });
+    const result = (await response.json()) as { text?: string; segments?: { text: string; no_speech_prob: number }[] };
+    // Given silence or noise, the model tends to invent phrases such as "Thank you". Drop those parts.
+    const spoken = result.segments?.filter((segment) => segment.no_speech_prob < 0.6).map((segment) => segment.text);
+    return (spoken ? spoken.join("") : (result.text ?? "")).trim();
+  };
+}
+
+export type Transcriber = ReturnType<typeof createGroqTranscriber>;

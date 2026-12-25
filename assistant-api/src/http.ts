@@ -24,17 +24,22 @@ export function send(res: ServerResponse, status: number, body?: object) {
   res.end(body ? JSON.stringify(body) : undefined);
 }
 
-export async function readJson(req: IncomingMessage): Promise<unknown> {
+export async function readBytes(req: IncomingMessage, limit: number): Promise<Buffer> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
     // Keep draining oversized bodies so the client can still read the 413.
-    if (size <= MAX_BODY_BYTES) chunks.push(chunk);
+    if (size <= limit) chunks.push(chunk);
   }
-  if (size > MAX_BODY_BYTES) throw new HttpError(413, "payload_too_large", "Request body is too large.");
+  if (size > limit) throw new HttpError(413, "payload_too_large", "Request body is too large.");
+  return Buffer.concat(chunks);
+}
+
+export async function readJson(req: IncomingMessage): Promise<unknown> {
+  const body = await readBytes(req, MAX_BODY_BYTES);
   try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    return JSON.parse(body.toString("utf8"));
   } catch {
     throw new HttpError(400, "invalid_request", "Request body must be valid JSON.");
   }
@@ -47,13 +52,18 @@ export function readCookie(req: IncomingMessage, name: string): string | undefin
   }
 }
 
-/** CSRF defence for state-changing requests: known origin, JSON body, custom header. */
-export function assertTrustedWrite(req: IncomingMessage, allowedOrigins: string[]) {
+/** CSRF defence for state-changing requests: known origin, expected body type, custom header. */
+export function assertTrustedWrite(
+  req: IncomingMessage,
+  allowedOrigins: string[],
+  types: readonly string[] = ["application/json"],
+) {
   const { origin } = req.headers;
   if (!origin || !allowedOrigins.includes(origin)) {
     throw new HttpError(403, "forbidden_origin", "This origin is not allowed.");
   }
-  if (req.headers[CLIENT_HEADER] !== "web" || !req.headers["content-type"]?.startsWith("application/json")) {
+  const type = req.headers["content-type"]?.split(";")[0].trim();
+  if (req.headers[CLIENT_HEADER] !== "web" || !type || !types.includes(type)) {
     throw new HttpError(400, "invalid_request", "Missing required request headers.");
   }
 }

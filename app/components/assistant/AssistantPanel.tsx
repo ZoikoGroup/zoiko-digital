@@ -13,6 +13,7 @@ import MessageList from "./MessageList";
 import RetryCountdown from "./RetryCountdown";
 import SupportTriage from "./SupportTriage";
 import type { Problem } from "./state";
+import { canSpeak, speak, spokenText, stopSpeaking, useCanSpeak } from "./speech";
 import { useConsultation } from "./useConsultation";
 import { useConversation, type Deletion } from "./useConversation";
 import { useIsMobile, useModalOnMobile } from "./useDialogBehavior";
@@ -45,7 +46,7 @@ interface Props {
 
 export default function AssistantPanel({ open, onMinimize, onClose }: Props) {
   const conversation = useConversation();
-  const { state, online, answersEnabled, consultationsEnabled, feedbackDetailsEnabled, support } = conversation;
+  const { state, online, answersEnabled, consultationsEnabled, feedbackDetailsEnabled, support, voiceEnabled } = conversation;
   const { submit, retry, check, cancel, end, reset, remove, rate, checkAvailability } = conversation;
   const consultation = useConsultation(conversation);
   const [draft, setDraft] = useState("");
@@ -53,6 +54,9 @@ export default function AssistantPanel({ open, onMinimize, onClose }: Props) {
   const [confirming, setConfirming] = useState<"reset" | "end" | "delete" | null>(null);
   const [screen, setScreen] = useState<Screen | null>(null);
   const [atBottom, setAtBottom] = useState(true);
+  /** Off until the visitor asks: sound should never start by itself. */
+  const [readAloud, setReadAloud] = useState(false);
+  const speechAvailable = useCanSpeak();
   /** Existing-client triage stays mounted once opened, so leaving it doesn't lose what was entered. */
   const [triage, setTriage] = useState<"none" | "open" | "kept">("none");
 
@@ -76,6 +80,19 @@ export default function AssistantPanel({ open, onMinimize, onClose }: Props) {
   const ownMessages = state.turns.flatMap((turn) =>
     turn.role === "user" && turn.status === "sent" && "text" in turn.input ? [{ id: turn.id, text: turn.input.text }] : [],
   );
+
+  // Nothing keeps talking once the conversation is out of sight.
+  useEffect(() => {
+    if (!open || !inChat) stopSpeaking();
+  }, [open, inChat]);
+
+  const lastTurn = state.turns.at(-1);
+  const announced = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (lastTurn?.role !== "assistant" || announced.current === lastTurn.id) return;
+    announced.current = lastTurn.id;
+    if (readAloud && open && inChat && canSpeak()) speak(lastTurn.id, spokenText(lastTurn.reply));
+  }, [lastTurn, readAloud, open, inChat]);
 
   // Desktop goes straight to typing; on touch screens don't force the keyboard open.
   useEffect(() => {
@@ -144,6 +161,7 @@ export default function AssistantPanel({ open, onMinimize, onClose }: Props) {
 
   /** Drops everything typed here; the chat itself is handled by the caller. */
   function clearDrafts() {
+    stopSpeaking();
     consultation.reset();
     setTriage("none");
     setDraft("");
@@ -256,6 +274,23 @@ export default function AssistantPanel({ open, onMinimize, onClose }: Props) {
                   New conversation
                 </button>
               </li>
+              {speechAvailable && (
+                <li>
+                  <button
+                    type="button"
+                    aria-pressed={readAloud}
+                    className={MENU_ITEM}
+                    onClick={() => {
+                      if (readAloud) stopSpeaking();
+                      setReadAloud(!readAloud);
+                      setMenuOpen(false);
+                      menuButtonRef.current?.focus();
+                    }}
+                  >
+                    Read answers aloud: {readAloud ? "on" : "off"}
+                  </button>
+                </li>
+              )}
               <li>
                 <button
                   type="button"
@@ -447,10 +482,12 @@ export default function AssistantPanel({ open, onMinimize, onClose }: Props) {
           onChange={setDraft}
           onSend={sendDraft}
           onStop={cancel}
+          voice={voiceEnabled ? { active: open && inChat, ensureSession: conversation.ensureSession } : undefined}
         />
         <p id="zoiko-assistant-disclaimer" className="mt-2 text-center text-[0.6875rem] leading-4 text-slate-600">
           AI can make mistakes. Don’t share passwords or confidential information.{" "}
           {answersEnabled && "Typed questions are processed by a third-party AI service. "}
+          {voiceEnabled && "So are voice recordings, which we don’t keep. "}
           <Link href={ROUTES.privacy} className="underline" onClick={handleNavigate}>
             Privacy &amp; responsible use
           </Link>

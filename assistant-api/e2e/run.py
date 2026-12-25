@@ -21,6 +21,7 @@ SUITES = {
     "a11y": "stand-in",
     "rollout": "controlled",
     "support": "stand-in",
+    "voice": "stand-in",
 }
 
 def up(url):

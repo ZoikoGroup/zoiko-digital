@@ -163,6 +163,14 @@ storage only, not assignment. `npm run assistant:requests -- list --tickets` sho
 To try it locally, `npm run assistant:e2e -- support` uses a made-up identity provider
 ([`e2e/idp-stand-in.ts`](e2e/idp-stand-in.ts)). Never deploy that file's server.
 
+## Voice
+
+**Microphone** (needs Groq): the browser records up to 60 seconds, the API passes it to Groq's `whisper-large-v3-turbo`
+and puts the text in the message box for the visitor to check. Audio and text are not stored or logged. Browsers only
+allow the microphone over HTTPS (or on localhost), and the site must not send a `Permissions-Policy` that blocks it.
+
+**Speaker:** answers are read with the browser's own voice. Nothing is sent to this API.
+
 ## Data
 
 **Model provider.** With `GROQ_API_KEY` set, typed questions and website passages go to Groq instead of Anthropic; check Groq's
@@ -187,6 +195,7 @@ outcomes, timings, token counts, ratings and request references, never message t
 | `GROQ_API_KEY` | API | | Switches on AI answers using Groq (takes precedence over Claude) |
 | `ANTHROPIC_API_KEY` | API | | Switches on AI answers using Claude |
 | `ASSISTANT_ANSWERS` | API | automatic | `true` or `false` to force AI answers on or off |
+| `ASSISTANT_VOICE` | API | on with Groq | `false` switches the microphone off |
 | `ASSISTANT_MODEL` | API | `openai/gpt-oss-120b` (Groq), `claude-opus-5-6` (Claude) | Model used for answers |
 | `ASSISTANT_EFFORT` | API | `low` | `low`, `medium` or `high` |
 | `INTAKE_ENABLED` | API | `true` | `false` switches the consultation form off |
@@ -224,6 +233,7 @@ outcomes, timings, token counts, ratings and request references, never message t
 - `POST /api/v1/public-assistant/sessions/{id}/messages` (server-sent events)
 - `POST /api/v1/public-assistant/sessions/{id}/messages/{clientMessageId}/stop`
 - `PUT  /api/v1/public-assistant/sessions/{id}/messages/{messageId}/feedback`
+- `POST /api/v1/public-assistant/sessions/{id}/transcriptions` (audio body)
 - `POST /api/v1/public-assistant/sessions/{id}/consultations` (needs an `Idempotency-Key` UUID)
 - `GET  /api/v1/public-assistant/public-status?serviceId=`
 - `GET  /api/v1/public-assistant/support-guidance?serviceId=&symptom=`

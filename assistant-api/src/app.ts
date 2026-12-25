@@ -2,6 +2,8 @@ import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import {
   API_PREFIX,
+  AUDIO_TYPES,
+  MAX_AUDIO_BYTES,
   CLIENT_HEADER,
   CONFIG_VERSION,
   type ConfigResponse,
@@ -31,7 +33,8 @@ import {
 import { redact } from "../../shared/assistant/redact.ts";
 import { generateAnswer, type Answer, type Answerer } from "./answer.ts";
 import { createDailyBudget } from "./budget.ts";
-import { assertTrustedRead, assertTrustedWrite, clientIp, HttpError, readCookie, readJson, send } from "./http.ts";
+import type { Transcriber } from "./groq.ts";
+import { assertTrustedRead, assertTrustedWrite, clientIp, HttpError, readBytes, readCookie, readJson, send } from "./http.ts";
 import type { ServerConfig } from "./config.ts";
 import type { Controls } from "./controls.ts";
 import { createMetrics } from "./metrics.ts";
@@ -52,6 +55,7 @@ const SESSION_PATH = new RegExp(`^${API_PREFIX}/sessions/([0-9a-f-]{36})$`);
 const END_PATH = new RegExp(`^${API_PREFIX}/sessions/([0-9a-f-]{36})/end$`);
 const STOP_PATH = new RegExp(`^${API_PREFIX}/sessions/([0-9a-f-]{36})/messages/([0-9a-f-]{36})/stop$`);
 const FEEDBACK_PATH = new RegExp(`^${API_PREFIX}/sessions/([0-9a-f-]{36})/messages/([0-9a-f-]{36})/feedback$`);
+const TRANSCRIPTION_PATH = new RegExp(`^${API_PREFIX}/sessions/([0-9a-f-]{36})/transcriptions$`);
 const HANDOFF_PATH = new RegExp(`^${API_PREFIX}/sessions/([0-9a-f-]{36})/support-handoffs$`);
 const SUPPORT_EVENT_PATH = new RegExp(`^${API_PREFIX}/sessions/([0-9a-f-]{36})/support-events$`);
 const RECEIPT_PATH = new RegExp(`^${API_PREFIX}/privacy-requests/([A-Za-z0-9_-]{24})$`);
@@ -60,6 +64,8 @@ export interface AppOptions {
   now?: () => number;
   /** Omit to run without a model. */
   answerer?: Answerer;
+  /** Omit to switch voice input off. */
+  transcribe?: Transcriber;
   /** Omit to switch the consultation form off. */
   intake?: Intake;
   /** Where comments and reported answers go. Omit to collect ratings only. */
@@ -122,6 +128,10 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
   const feedbackLimiter = new RateLimiter(config.messagesPerMinutePerSession, 60_000, now);
   const receiptLimiter = new RateLimiter(config.sessionsPerMinutePerIp, 60_000, now);
   const requestLimiter = new RateLimiter(config.requestsPerMinutePerIp, 60_000, now);
+  const transcriptionLimiter = new RateLimiter(6, 60_000, now);
+  const transcriptionBudget = createDailyBudget(config.dailyAnswerLimit, now);
+  /** Voice follows the AI switch: turning answers off also stops audio going to the provider. */
+  const activeTranscriber = () => (controls().answers ? options.transcribe : undefined);
   let generating = 0;
 
   const trustedWrite = (req: IncomingMessage) => assertTrustedWrite(req, config.allowedOrigins);
@@ -216,6 +226,30 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
     const answer = await generateAnswer(model, question, [...session.history], onDelta, signal);
     if (answer.outcome === "answered" && !signal.aborted) sessions.addToHistory(session, question, answer.reply.paragraphs.join("\n"));
     return answer;
+  }
+
+  /** A recording comes in and its text goes back. Neither is stored or logged. */
+  async function postTranscription(req: IncomingMessage, res: ServerResponse, sessionId: string) {
+    assertTrustedWrite(req, config.allowedOrigins, AUDIO_TYPES);
+    assertLive(sessions.resume(sessionId, token(req, sessionId)));
+    const transcribe = activeTranscriber();
+    if (!transcribe) throw new HttpError(503, "unavailable", "Voice input is unavailable.");
+    assertWithinLimit(transcriptionLimiter, ipOf(req));
+    const audio = await readBytes(req, MAX_AUDIO_BYTES);
+    if (audio.length === 0) throw new HttpError(400, "invalid_request", "The recording is empty.");
+    if (!transcriptionBudget.take()) throw new HttpError(503, "unavailable", "Voice input is unavailable today.");
+
+    const startedAt = now();
+    try {
+      const type = req.headers["content-type"]!.split(";")[0].trim();
+      const text = await transcribe(audio, type, AbortSignal.timeout(20_000));
+      log({ event: "transcription", ms: now() - startedAt, bytes: audio.length });
+      send(res, 200, { text });
+    } catch (error) {
+      const { name, status } = error as { name?: string; status?: number };
+      log({ event: "error", error: `${name} ${status ?? ""}`.trim() });
+      throw new HttpError(503, "unavailable", "Voice input is unavailable.");
+    }
   }
 
   async function postMessage(req: IncomingMessage, res: ServerResponse, sessionId: string) {
@@ -557,6 +591,7 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
         locale: "en-US",
         supportedLocales: ["en-US"],
         answersEnabled: activeAnswerer() !== undefined,
+        voiceEnabled: activeTranscriber() !== undefined,
         consultationsEnabled: activeIntake() !== undefined,
         feedbackDetailsEnabled: reviews !== undefined,
         supportEnabled: activeSupport() !== undefined,
@@ -589,15 +624,17 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
     const stop = STOP_PATH.exec(path);
     const feedback = FEEDBACK_PATH.exec(path);
     const consultations = CONSULTATIONS_PATH.exec(path);
+    const transcription = TRANSCRIPTION_PATH.exec(path);
     const isSessions = path === `${API_PREFIX}/sessions`;
     const isWrite =
-      (req.method === "POST" && (isSessions || messages || stop || consultations || handoff || supportEvent)) ||
+      (req.method === "POST" && (isSessions || messages || stop || consultations || transcription || handoff || supportEvent)) ||
       (req.method === "PUT" && feedback);
     if (isWrite) {
       if (stop) return postStop(req, res, stop[1], stop[2]);
       if (!controls().enabled) throw new HttpError(503, "unavailable", "The assistant is unavailable.");
       if (handoff) return postHandoff(req, res, handoff[1]);
       if (supportEvent) return postSupportEvent(req, res, supportEvent[1]);
+      if (transcription) return postTranscription(req, res, transcription[1]);
       if (consultations) return postConsultation(req, res, consultations[1]);
       if (feedback) return putFeedback(req, res, feedback[1], feedback[2]);
       return messages ? postMessage(req, res, messages[1]) : createSession(req, res);
@@ -644,6 +681,7 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
     submissionLimiter.sweep();
     feedbackLimiter.sweep();
     requestLimiter.sweep();
+    transcriptionLimiter.sweep();
     portal?.sweep();
     receiptLimiter.sweep();
   }
