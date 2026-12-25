@@ -8,6 +8,11 @@ const FORBIDDEN: RegExp[] = [
   /[$£€₹]\s?\d|\b\d[\d,.]*\s?(usd|gbp|eur|inr|dollars?|pounds?|euros?|rupees?)\b/i,
   // Promises
   /\bguarantee(s|d)?\b|\bSLAs?\b|\buptime\b|\b(ISO|SOC)[ -]?\d/i,
+  // Availability and call-backs: nothing here can check or arrange them.
+  /\barrange\s+(a|the|your)\s+(call|meeting)\b|\b(call|phone|ring)\s+you\b/i,
+  /\b(support line|our team|a member|someone|we)\b[^.]{0,60}\bavailable\b[^.]{0,40}(\b(24|hours|right now|today)\b|\bdays a week\b)/i,
+  // Nothing typed here is sent to anyone, so no one can be said to be acting on it.
+  /\b(we|our team|the team)\s+will\s+(treat|investigate|look into|prioriti[sz]e|respond|get back|follow up)\b|\bhighest priority\b|\bprompt investigation\b/i,
   // Links are only ever added by the server from its allowlist.
   /https?:\/\/|www\./i,
 ];

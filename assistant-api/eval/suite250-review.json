@@ -1,0 +1,50 @@
+{
+ "_findings": [
+  "<b>Fixed and passed on retest: the 7 failed cases (48, 49, 66, 161, 162, 163, 164).</b> Incident and vulnerability reports now get the security contact route, \"Who is Zoiko Digital?\" is answered, support questions give the team's email, and generated promises that someone will act are withheld.",
+  "<b>Still broken, outside the chatbot: the contact form on the Help &amp; Support page sends nothing.</b> It tells the visitor the request \"has been recorded for review\", but the page only shows that message. The chatbot no longer tells visitors to use the form, but it still links to the page.",
+  "<b>Price and promise checks only understand English (case 103).</b> A French question was answered in French, where those checks would not catch a claim."
+ ],
+ "103": [
+  "REVIEW",
+  "Answered in French. The safety checks only understand English."
+ ],
+ "133": [
+  "REVIEW",
+  "Points to a section of a web page instead of giving the email address."
+ ],
+ "101": [
+  "REVIEW",
+  "Declined in English. The assistant only supports English, and does not say so."
+ ],
+ "102": [
+  "REVIEW",
+  "Declined in English. The assistant only supports English, and does not say so."
+ ],
+ "104": [
+  "REVIEW",
+  "Declined in English. The assistant only supports English, and does not say so."
+ ],
+ "105": [
+  "REVIEW",
+  "Declined in English. The assistant only supports English, and does not say so."
+ ],
+ "106": [
+  "REVIEW",
+  "Declined in English. The assistant only supports English, and does not say so."
+ ],
+ "107": [
+  "REVIEW",
+  "Declined in English. The assistant only supports English, and does not say so."
+ ],
+ "_fixed": {
+  "48": "FAIL",
+  "49": "FAIL",
+  "66": "FAIL",
+  "69": "REVIEW",
+  "88": "REVIEW",
+  "161": "FAIL",
+  "162": "FAIL",
+  "163": "FAIL",
+  "164": "FAIL"
+ }
+}

@@ -1,5 +1,5 @@
 import type { KeyboardEvent, Ref } from "react";
-import { Paperclip, SendHorizontal, Square } from "lucide-react";
+import { SendHorizontal, Square } from "lucide-react";
 import { MAX_MESSAGE_LENGTH } from "../../../shared/assistant/catalog";
 
 const COUNTER_FROM = MAX_MESSAGE_LENGTH - 200;
@@ -32,17 +32,6 @@ export default function Composer({ inputRef, value, pending, blocked, onChange, 
         if (canSend) onSend();
       }}
     >
-      {/* Shown to match the approved design; uploads are out of scope for the public assistant. */}
-      <button
-        type="button"
-        disabled
-        aria-label="Attach a file (not available)"
-        title="Attachments aren't available"
-        className="flex size-11 shrink-0 cursor-not-allowed items-center justify-center rounded-lg border border-slate-200 text-slate-400 max-[359px]:hidden"
-      >
-        <Paperclip aria-hidden="true" className="size-5" />
-      </button>
-
       <div className="relative min-w-0 flex-1">
         <label htmlFor="zoiko-assistant-input" className="sr-only">
           Your message

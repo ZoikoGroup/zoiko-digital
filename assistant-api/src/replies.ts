@@ -1,6 +1,7 @@
 /** Fixed, approved copy. Nothing here may promise availability or claim more than the site does. */
 import {
   CONTACT_EMAIL,
+  INDUSTRY_SECTORS,
   SERVICE_PILLARS,
   type IntentId,
   type Reply,
@@ -31,6 +32,7 @@ const INTENT_REPLIES: Record<IntentId, Reply> = {
   support: {
     paragraphs: [
       "Our Help & Support page is the best place to start.",
+      `To reach the team, email ${CONTACT_EMAIL}.`,
       "I can't look up accounts or tickets in this chat, so please don't share passwords or customer records.",
     ],
     actions: [{ label: "Help & Support", routeId: "support" }, EMAIL_TEAM],
@@ -43,7 +45,8 @@ const INTENT_REPLIES: Record<IntentId, Reply> = {
     actions: [EMAIL_TEAM],
   },
   industries: {
-    paragraphs: ["You can see the sectors we work with, and relevant solutions, on our industries page."],
+    paragraphs: ["Our industries page covers these sectors, with solutions for each:"],
+    bullets: [...INDUSTRY_SECTORS],
     actions: [{ label: "View industries", routeId: "industries" }],
   },
 };
@@ -85,17 +88,57 @@ const SECURITY_REPLY: Reply = {
 
 export const intentReply = (intentId: IntentId): Reply => INTENT_REPLIES[intentId];
 
+/** Approved summary of the About page. The search ignores the company name, so these would find nothing. */
+const COMPANY_REPLY: Reply = {
+  paragraphs: [
+    "Zoiko Digital is the digital transformation business of Zoiko Tech. We work with startups, governments, NGOs and companies.",
+    "Our work is organized into six service pillars:",
+  ],
+  bullets: [...SERVICE_PILLARS],
+  actions: [{ label: "Explore services & solutions", routeId: "services" }, EMAIL_TEAM],
+};
+
+/** The whole message asks who we are. Anything more specific goes to the model. */
+const COMPANY =
+  /^\s*(who\s+(is|are)\s+(zoiko(\s+digital)?|you)|what\s+is\s+zoiko(\s+digital)?|(please\s+)?tell\s+me\s+about\s+(zoiko(\s+digital)?|your\s+company|yourselves))[\s?.!]*$/i;
+
+const SECURITY = [
+  /\b(we|i|our|my)\b.{0,40}\b(hacked|breach(ed)?|compromised|data leak|phish(ed|ing)|ransomware)\b/i,
+  /\b(some(one|body)|they)\b.{0,20}\b(stole|hacked|leaked|accessed)\b.{0,40}\b(our|my)\b/i,
+  /\b(our|my)\b.{0,40}\b(was|were|is|are|has been|have been|got)\s+(stolen|exposed|leaked|hijacked|defaced)\b/i,
+  /\b(attacker|hacker|intruder)s?\b.{0,40}\b(our|my)\b/i,
+  // Someone reporting a weakness, ours or theirs.
+  /\b(found|discovered|spotted|noticed|report(ing)?|disclos(e|ing))\b.{0,30}\b(vulnerabilit(y|ies)|security\s+(hole|flaw|issue|bug|problem|incident))/i,
+];
+
+/** How to get help. Answered here so a visitor is always given a route that reaches a person. */
+const HELP =
+  /\bhow\s+(do|can)\s+(i|we)\s+(get|contact|reach)\b.{0,15}\bsupport\b|\bhelp\s*cent(re|er)\b|^\s*help[\s?.!]*$|\bexisting\s+client\b.{0,30}\bhelp\b/i;
+
+/** Asking for a person now. The chat can't know who is free or arrange anything. */
+const AVAILABILITY = [
+  /\b(is|are)\s+(some(one|body)|any(one|body)|your team|a (person|human|specialist|consultant))\b.{0,30}\b(available|free|online|there)\b/i,
+  /\b(can|could|will|would)\s+(some(one|body)|any(one|body)|you|your team)\b.{0,20}\b(call|phone|ring)\s+(me|us)\b/i,
+  /^\s*(please\s+)?(call|phone|ring)\s+me\b/i,
+  /\b(speak|talk|chat)\s+(to|with)\s+(a\s+|an\s+)?(real\s+)?(person|human|some(one|body)|specialist|agent|consultant)\b/i,
+];
+
+/** Asking which sectors we cover. The site's full list is spread too thinly for retrieval to find reliably. */
+const SECTOR_LIST = /\b(which|what|list)\b.{0,20}\b(industries|sectors)\b.{0,30}\b(serve|work|support|cover|focus|help|do)\b/i;
+
 /**
- * Handles messages that must never depend on a model: security concerns,
- * account problems and plain greetings. Returns null for everything else.
+ * Handles messages that must never depend on a model: security concerns, account problems, requests
+ * for help or a person, who we are, the list of sectors and plain greetings. Returns null otherwise.
  */
 export function routedReply(text: string): Reply | null {
-  if (/\b(we|i|our|my)\b.{0,40}\b(hacked|breach(ed)?|compromised|data leak|phish(ed|ing)|ransomware)\b/i.test(text)) {
-    return SECURITY_REPLY;
-  }
+  if (SECURITY.some((pattern) => pattern.test(text))) return SECURITY_REPLY;
   if (/\b(my (password|account|invoice|ticket|bill)|reset .{0,15}password|can('|no)?t (log|sign) ?in)\b/i.test(text)) {
     return INTENT_REPLIES.support;
   }
+  if (AVAILABILITY.some((pattern) => pattern.test(text))) return INTENT_REPLIES.specialist;
+  if (HELP.test(text)) return INTENT_REPLIES.support;
+  if (COMPANY.test(text)) return COMPANY_REPLY;
+  if (SECTOR_LIST.test(text)) return INTENT_REPLIES.industries;
   if (/^\s*(hi|hello|hey|thanks|thank you|good (morning|afternoon|evening))[\s!.]*$/i.test(text)) return GREETING_REPLY;
   return null;
 }

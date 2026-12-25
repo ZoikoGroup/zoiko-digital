@@ -49,6 +49,19 @@ export const QUICK_ACTIONS: readonly QuickAction[] = [
   { id: "industries", title: "Industries we serve", shortTitle: "Industries", description: "Find relevant experience" },
 ];
 
+/** The sectors listed on the industries page. */
+export const INDUSTRY_SECTORS = [
+  "Telecommunications",
+  "Financial Services & Fintech",
+  "Healthcare & Life Sciences",
+  "Government & Public Sector",
+  "Retail & Consumer Brands",
+  "Travel & Mobility",
+  "Media & Entertainment",
+  "SMEs & Enterprise SaaS",
+  "Cybersecurity & Data Privacy",
+] as const;
+
 export const SERVICE_PILLARS: readonly string[] = [
   "Digital Products & Platforms",
   "AI & Automation",
