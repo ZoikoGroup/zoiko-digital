@@ -5,7 +5,7 @@
  */
 
 export const API_PREFIX = "/api/v1/public-assistant";
-export const CONFIG_VERSION = "2026-12-24.4";
+export const CONFIG_VERSION = "2026-12-25.2";
 export const CLIENT_HEADER = "x-assistant-client";
 export const MAX_MESSAGE_LENGTH = 2000;
 export const CONTACT_EMAIL = "hello@zoikodigital.com";
@@ -138,6 +138,12 @@ export interface ConfigResponse {
   consultationsEnabled: boolean;
   /** True when comments and answer reports can be stored for review. */
   feedbackDetailsEnabled: boolean;
+  /** Public support triage is offered. */
+  supportEnabled: boolean;
+  /** Signed-in support (handoff and tickets) is available. */
+  portalEnabled: boolean;
+  /** Share of visitors who are shown the assistant, 0 to 100. */
+  rolloutPercent: number;
 }
 
 export interface SessionResponse {

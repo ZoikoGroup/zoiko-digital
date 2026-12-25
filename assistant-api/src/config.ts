@@ -15,6 +15,17 @@ export interface IntakeConfig {
   webhook: { url: string; secret?: string } | null;
 }
 
+export interface PortalConfig {
+  issuer: string;
+  clientId: string;
+  clientSecret?: string;
+  redirectUri: string;
+  organizationsClaim: string;
+  portalUrl: string;
+  /** Null stores tickets without sending them (development only). */
+  webhook: { url: string; secret?: string } | null;
+}
+
 export interface ServerConfig {
   port: number;
   /** Kill switch: when false the widget shows the unavailable state. */
@@ -39,6 +50,26 @@ export interface ServerConfig {
   /** Null switches the consultation form off. */
   intake: IntakeConfig | null;
   submissionsPerMinutePerIp: number;
+  /** Every request from one client, whatever it is. */
+  requestsPerMinutePerIp: number;
+  /** Model calls per UTC day, across all visitors. */
+  dailyAnswerLimit: number;
+  /** Share of visitors who are shown the assistant. */
+  rolloutPercent: number;
+  /** Public support triage. */
+  support: { feedUrl: string | null; pageUrl: string | null; maxAgeMs: number };
+  /** Null unless switched on deliberately and fully configured: private features stay off. */
+  portal: PortalConfig | null;
+  /** JSON file that changes the switches while running. Null means restart to change them. */
+  controlFile: string | null;
+  /** Bearer token for GET /metrics. Null hides the endpoint. */
+  metricsToken: string | null;
+}
+
+function wholeNumber(env: NodeJS.ProcessEnv, name: string, fallback: number, max = Number.MAX_SAFE_INTEGER): number {
+  const value = env[name] ? Number(env[name]) : fallback;
+  if (!Number.isInteger(value) || value < 0 || value > max) throw new Error(`${name} must be a whole number from 0 to ${max}.`);
+  return value;
 }
 
 /** Development convenience: a random key kept beside the database, so restarts can still read it. */
@@ -79,6 +110,33 @@ function loadStorage(env: NodeJS.ProcessEnv, production: boolean): StorageConfig
   };
 }
 
+function loadPortal(env: NodeJS.ProcessEnv, production: boolean): PortalConfig | null {
+  // Off unless someone decides otherwise, after the security review.
+  if (env.SUPPORT_PORTAL_ENABLED !== "true") return null;
+  const need = (name: string) => {
+    const value = env[name];
+    if (!value) throw new Error(`${name} is required when the support portal is on.`);
+    return value;
+  };
+  const portal: PortalConfig = {
+    issuer: need("OIDC_ISSUER"),
+    clientId: need("OIDC_CLIENT_ID"),
+    clientSecret: env.OIDC_CLIENT_SECRET || undefined,
+    redirectUri: need("OIDC_REDIRECT_URI"),
+    organizationsClaim: env.OIDC_ORGANIZATIONS_CLAIM || "organizations",
+    portalUrl: need("SUPPORT_PORTAL_URL"),
+    webhook: env.SUPPORT_WEBHOOK_URL ? { url: env.SUPPORT_WEBHOOK_URL, secret: env.SUPPORT_WEBHOOK_SECRET } : null,
+  };
+  if (production) {
+    need("SUPPORT_WEBHOOK_URL");
+    need("INTAKE_ENCRYPTION_KEY");
+    for (const url of [portal.issuer, portal.redirectUri, portal.portalUrl, portal.webhook!.url]) {
+      if (!url.startsWith("https://")) throw new Error(`The support portal needs https addresses in production: ${url}`);
+    }
+  }
+  return portal;
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const production = env.NODE_ENV === "production";
   const allowedOrigins = (env.ALLOWED_ORIGINS ?? (production ? "" : "http://localhost:3000"))
@@ -104,6 +162,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     env.ASSISTANT_ANSWERS === "true" ||
     (env.ASSISTANT_ANSWERS !== "false" && Boolean(env.ANTHROPIC_API_KEY || env.ANTHROPIC_AUTH_TOKEN));
 
+  const metricsToken = env.METRICS_TOKEN || null;
+  if (metricsToken && production && metricsToken.length < 24) throw new Error("METRICS_TOKEN must be at least 24 characters.");
+
   return {
     port,
     enabled: env.ASSISTANT_ENABLED !== "false",
@@ -116,11 +177,22 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     sessionsPerMinutePerIp: 20,
     messagesPerMinutePerSession: 20,
     questionsPerMinutePerIp: 20,
-    maxConcurrentAnswers: 20,
+    maxConcurrentAnswers: wholeNumber(env, "ASSISTANT_MAX_CONCURRENT_ANSWERS", 20),
     answerTimeoutMs: 30_000,
     intake: loadIntake(env, production),
     storage: loadStorage(env, production),
     submissionsPerMinutePerIp: 5,
+    requestsPerMinutePerIp: 300,
+    dailyAnswerLimit: wholeNumber(env, "ASSISTANT_DAILY_ANSWER_LIMIT", 1000),
+    rolloutPercent: wholeNumber(env, "ASSISTANT_ROLLOUT_PERCENT", 100, 100),
+    support: {
+      feedUrl: env.STATUS_FEED_URL || null,
+      pageUrl: env.STATUS_PAGE_URL || null,
+      maxAgeMs: wholeNumber(env, "STATUS_MAX_AGE_SECONDS", 600) * 1000,
+    },
+    portal: loadPortal(env, production),
+    controlFile: env.ASSISTANT_CONTROL_FILE || null,
+    metricsToken,
     answers: answersOn ? { model: env.ASSISTANT_MODEL || "claude-opus-5-6", effort } : null,
   };
 }

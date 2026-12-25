@@ -1,0 +1,7 @@
+**
+!shared
+!assistant-api/package.json
+!assistant-api/package-lock.json
+!assistant-api/src
+!assistant-api/scripts
+!assistant-api/knowledge

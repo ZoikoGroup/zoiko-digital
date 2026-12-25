@@ -1,0 +1,12 @@
+[
+  {
+    "id": "example-unapproved",
+    "title": "EXAMPLE ONLY: replace with a guide your Support team has approved",
+    "services": ["web_app"],
+    "symptoms": ["not_working"],
+    "steps": ["Reload the page.", "Try another supported browser.", "Note the time and the exact error message."],
+    "reviewedOn": "2026-12-25",
+    "reviewBy": "2027-06-30",
+    "approved": false
+  }
+]

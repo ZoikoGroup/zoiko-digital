@@ -1,3 +1,20 @@
+/**
+ * The key to limit a client by. One IPv6 customer usually holds a whole /64, so limiting single
+ * addresses would be trivial to walk around.
+ */
+export function clientKey(address: string): string {
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(address);
+  if (mapped) return mapped[1];
+  if (!address.includes(":")) return address;
+  const [head, tail] = address.split("%")[0].toLowerCase().split("::");
+  const groups = head ? head.split(":") : [];
+  if (tail !== undefined) {
+    const rest = tail ? tail.split(":") : [];
+    groups.push(...Array<string>(Math.max(8 - groups.length - rest.length, 0)).fill("0"), ...rest);
+  }
+  return `${groups.slice(0, 4).map((group) => group.replace(/^0+(?=.)/, "")).join(":")}::/64`;
+}
+
 /** Fixed-window, in-memory rate limiter. */
 export class RateLimiter {
   #windows = new Map<string, { count: number; resetAt: number }>();

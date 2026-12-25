@@ -24,7 +24,7 @@ export default function ConfirmDialog({ title, children, confirmLabel, cancelLab
       <p id="zoiko-assistant-confirm-title" className="text-sm font-bold">
         {title}
       </p>
-      <div id="zoiko-assistant-confirm-text" className="mt-1 space-y-1 text-[13px] leading-5 text-slate-700">
+      <div id="zoiko-assistant-confirm-text" className="mt-1 space-y-1 text-[0.8125rem] leading-5 text-slate-700">
         {children}
       </div>
       <div className="mt-3 flex flex-wrap gap-2">

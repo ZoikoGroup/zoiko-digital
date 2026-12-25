@@ -129,6 +129,8 @@ export function useConsultation({ ensureSession, dropSession }: Session) {
         setStatus({ state: "editing", message: "Too many attempts. Please wait a minute and send again." });
       } else if (failure.code === "conflict") {
         setStatus({ state: "editing", message: "Our privacy notice was updated. Refresh the page and send again." });
+      } else if (failure.rejected) {
+        setStatus({ state: "editing", message: "We can’t accept requests right now. Please email our team instead." });
       } else {
         setStatus({ state: "unconfirmed" });
       }

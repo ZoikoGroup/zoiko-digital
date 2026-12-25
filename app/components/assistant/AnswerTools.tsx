@@ -98,7 +98,7 @@ export default function AnswerTools({ turn, detailsEnabled, onRate }: Props) {
             <legend className="text-xs font-semibold">What was wrong? (optional)</legend>
             <div className="mt-1 flex flex-wrap gap-x-4">
               {(Object.keys(FEEDBACK_REASONS) as FeedbackReason[]).map((value) => (
-                <label key={value} className="flex min-h-8 items-center gap-1.5 text-[13px]">
+                <label key={value} className="flex min-h-8 items-center gap-1.5 text-[0.8125rem]">
                   <input type="radio" name={`${id}-reason`} className="accent-[#007C83]" checked={reason === value} onChange={() => setReason(value)} />
                   {FEEDBACK_REASONS[value]}
                 </label>
@@ -119,10 +119,10 @@ export default function AnswerTools({ turn, detailsEnabled, onRate }: Props) {
                 aria-describedby={`${id}-hint`}
                 className="block w-full rounded-lg border border-slate-300 px-2 py-1.5 text-base focus-visible:outline-2 focus-visible:outline-[#007C83] min-[601px]:text-sm"
               />
-              <p id={`${id}-hint`} className="text-[11px] text-slate-600">
+              <p id={`${id}-hint`} className="text-[0.6875rem] text-slate-600">
                 Don’t include personal or confidential details.
               </p>
-              <label className="flex items-start gap-2 text-[13px] leading-5">
+              <label className="flex items-start gap-2 text-[0.8125rem] leading-5">
                 <input type="checkbox" className="mt-1 accent-[#007C83]" checked={share} onChange={(event) => setShare(event.target.checked)} />
                 Share this question and answer with our team so they can check it
               </label>

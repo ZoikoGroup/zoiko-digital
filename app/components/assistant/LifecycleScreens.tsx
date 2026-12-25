@@ -33,9 +33,9 @@ export function PrivacyControls(props: {
   return (
     <Screen title="Your conversation data">
       <button type="button" onClick={props.onBack} className={`${TEXT_LINK} gap-1`}>
-        <ArrowLeft aria-hidden="true" className="size-4" /> Back to conversation
+        <ArrowLeft aria-hidden="true" className="rtl:rotate-180 size-4" /> Back to conversation
       </button>
-      <ul className="list-disc space-y-1 pl-5 text-slate-700">
+      <ul className="list-disc space-y-1 ps-5 text-slate-700">
         <li>Your chat is held in our server’s memory and dropped after 30 minutes without activity. It isn’t saved in this browser.</li>
         {props.answersEnabled && <li>Typed questions are processed by a third-party AI service.</li>}
         <li>Consultation requests you send, and answers you share for review, are stored separately.</li>

@@ -57,6 +57,14 @@ export const NO_MODEL_REPLY: Reply = {
   actions: [EMAIL_TEAM, { label: "View services", routeId: "services" }],
 };
 
+export const BUDGET_REPLY: Reply = {
+  paragraphs: [
+    "Thanks for your message. I can't answer typed questions at the moment.",
+    "Choose one of the options, or email our team. This chat doesn't send your message to anyone.",
+  ],
+  actions: [EMAIL_TEAM, { label: "View services", routeId: "services" }],
+};
+
 export const ABSTAIN_REPLY: Reply = {
   paragraphs: ["I couldn't find a reliable answer to that in our published website content. Our team can help."],
   actions: [EMAIL_TEAM, { label: "View services", routeId: "services" }],

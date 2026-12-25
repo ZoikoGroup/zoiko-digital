@@ -4,9 +4,11 @@ import { MessageCircle } from "lucide-react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { fetchConfig } from "./api";
 import AssistantAvatar from "./AssistantAvatar";
 import styles from "./AssistantLauncher.module.css";
-import { ASSISTANT_ENABLED } from "./settings";
+import { isVisibleHere } from "./rollout";
+import { ASSISTANT_ENABLED, STAGED_RELEASE } from "./settings";
 
 const loadPanel = () => import("./AssistantPanel");
 // The panel is only downloaded when a visitor shows interest, so pages stay fast.
@@ -21,6 +23,22 @@ export default function AssistantLauncher() {
   const [view, setView] = useState<"closed" | "open" | "minimized">("closed");
   const buttonRef = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
+  const [offered, setOffered] = useState(!STAGED_RELEASE);
+
+  // Wait to hear how widely the assistant is released, so the button never appears and then vanishes.
+  useEffect(() => {
+    if (!ASSISTANT_ENABLED || !STAGED_RELEASE) return;
+    let gone = false;
+    // If the service can't be reached, still show it: the panel then offers ways to contact the team.
+    const decide = (show: boolean) => !gone && setOffered(show);
+    fetchConfig(AbortSignal.timeout(4_000)).then(
+      (config) => decide(isVisibleHere(config.rolloutPercent)),
+      () => decide(true),
+    );
+    return () => {
+      gone = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (view !== "open" && restoreFocus.current) {
@@ -29,7 +47,7 @@ export default function AssistantLauncher() {
     }
   }, [view]);
 
-  if (!ASSISTANT_ENABLED) return null;
+  if (!ASSISTANT_ENABLED || !offered) return null;
 
   function hide(next: "closed" | "minimized") {
     restoreFocus.current = true;
@@ -49,7 +67,7 @@ export default function AssistantLauncher() {
           aria-label="Chat with us: open Zoiko Digital Assistant"
           aria-expanded={false}
           aria-haspopup="dialog"
-          className={`${styles.launcher} fixed right-4 z-40 min-[601px]:right-6 ${
+          className={`${styles.launcher} fixed end-4 z-40 min-[601px]:end-6 ${
             RAISED_ROUTES.has(pathname)
               ? "bottom-36"
               : "bottom-[calc(1rem+env(safe-area-inset-bottom))] min-[601px]:bottom-6"

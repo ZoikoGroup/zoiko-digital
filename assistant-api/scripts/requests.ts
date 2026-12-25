@@ -5,15 +5,19 @@
  *   npm run assistant:requests -- delete ZD-.. erase one (withdrawal or erasure request)
  *   npm run assistant:requests -- requeue      retry deliveries that gave up
  *   npm run assistant:requests -- feedback     ratings and reported answers, for quality review
+ * Add --tickets to list, show, delete or requeue support tickets instead.
  */
 import { loadConfig } from "../src/config.ts";
 import { createStore } from "../src/store.ts";
 
 const config = loadConfig();
 if (!config.storage) throw new Error("Storage is not configured: set INTAKE_ENCRYPTION_KEY.");
-const store = createStore(config.storage.databasePath, config.storage.encryptionKey());
+const args = process.argv.slice(2).filter((argument) => argument !== "--tickets");
+const tickets = process.argv.includes("--tickets");
+const path = tickets ? `${config.storage.databasePath}.tickets` : config.storage.databasePath;
+const store = createStore(path, config.storage.encryptionKey());
 
-const [command = "list", reference = ""] = process.argv.slice(2);
+const [command = "list", reference = ""] = args;
 if (command === "list") {
   const requests = store.list();
   console.table(requests);

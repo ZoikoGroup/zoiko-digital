@@ -9,7 +9,7 @@ import type { Turn, UserTurn } from "./state";
 const formatTime = (at: number) => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(at);
 
 const ACTION_CLASS =
-  "inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-[13px] font-semibold text-[#0F1F3D] hover:border-[#14B8A6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007C83]";
+  "inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-[0.8125rem] font-semibold text-[#0F1F3D] hover:border-[#14B8A6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007C83]";
 
 function ActionLink({ action, onNavigate }: { action: ReplyAction; onNavigate: () => void }) {
   // Resolved from the local allowlist: a URL sent by the server is never followed.
@@ -19,7 +19,7 @@ function ActionLink({ action, onNavigate }: { action: ReplyAction; onNavigate: (
   const content = (
     <>
       {action.label}
-      <ArrowRight aria-hidden="true" className="size-4" />
+      <ArrowRight aria-hidden="true" className="rtl:rotate-180 size-4" />
     </>
   );
   return href.startsWith("/") ? (
@@ -44,14 +44,14 @@ function Sources({ ids, onNavigate }: { ids: SourceId[]; onNavigate: () => void 
           <Link
             href={SOURCES[id].path}
             onClick={onNavigate}
-            className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[13px] hover:border-[#14B8A6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007C83]"
+            className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[0.8125rem] hover:border-[#14B8A6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007C83]"
           >
             <FileText aria-hidden="true" className="size-4 shrink-0 text-[#0E9F9A]" />
             <span className="min-w-0 flex-1">
-              <span className="block text-[11px] leading-4 text-slate-500">Source</span>
+              <span className="block text-[0.6875rem] leading-4 text-slate-500">Source</span>
               <span className="block font-semibold leading-4">{SOURCES[id].title}</span>
             </span>
-            <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+            <ArrowRight aria-hidden="true" className="rtl:rotate-180 size-4 shrink-0" />
           </Link>
         </li>
       ))}
@@ -82,13 +82,13 @@ export default function MessageList({ turns, busy, feedbackDetailsEnabled, onRet
       {turns.map((turn) =>
         turn.role === "user" ? (
           <div key={turn.id} className="flex flex-col items-end gap-1">
-            <div className="max-w-[85%] rounded-2xl rounded-br-md bg-[#0F1F3D] px-4 py-2.5 text-sm leading-6 text-white">
+            <div className="max-w-[85%] rounded-2xl rounded-ee-md bg-[#0F1F3D] px-4 py-2.5 text-sm leading-6 text-white">
               <span className="sr-only">You said: </span>
-              <p className="whitespace-pre-wrap break-words">{turn.label}</p>
-              <p className="text-right text-[11px] text-slate-300">{formatTime(turn.at)}</p>
+              <p dir="auto" className="whitespace-pre-wrap break-words">{turn.label}</p>
+              <p className="text-end text-[0.6875rem] text-slate-300">{formatTime(turn.at)}</p>
             </div>
             {turn.status !== "sent" && turn.status !== "sending" && (
-              <div className="max-w-[85%] text-right text-xs text-red-700">
+              <div className="max-w-[85%] text-end text-xs text-red-700">
                 <p>{STATUS_TEXT[turn.status]}</p>
                 <p className="flex justify-end gap-3">
                   {turn.status === "unconfirmed" && (
@@ -112,17 +112,17 @@ export default function MessageList({ turns, busy, feedbackDetailsEnabled, onRet
           <div key={turn.id} className="flex items-start gap-3">
             <AssistantAvatar size={36} />
             <div className="min-w-0">
-              <div className="space-y-2 rounded-2xl rounded-tl-md bg-[#F1F5F9] px-4 py-3 text-sm leading-6">
+              <div className="space-y-2 rounded-2xl rounded-ss-md bg-[#F1F5F9] px-4 py-3 text-sm leading-6">
                 <span className="sr-only">Assistant said: </span>
                 {turn.reply.paragraphs.map((paragraph) => (
-                  <p key={paragraph} className="break-words">
+                  <p key={paragraph} dir="auto" className="break-words">
                     {paragraph}
                   </p>
                 ))}
                 {turn.reply.bullets && (
-                  <ul className="list-disc pl-5">
+                  <ul className="list-disc ps-5">
                     {turn.reply.bullets.map((bullet) => (
-                      <li key={bullet}>{bullet}</li>
+                      <li key={bullet} dir="auto">{bullet}</li>
                     ))}
                   </ul>
                 )}
@@ -137,7 +137,7 @@ export default function MessageList({ turns, busy, feedbackDetailsEnabled, onRet
               {turn.outcome === "answered" && (
                 <AnswerTools turn={turn} detailsEnabled={feedbackDetailsEnabled} onRate={onRate} />
               )}
-              <p className="mt-1 text-[11px] text-slate-500">{formatTime(turn.at)}</p>
+              <p className="mt-1 text-[0.6875rem] text-slate-500">{formatTime(turn.at)}</p>
             </div>
           </div>
         ),

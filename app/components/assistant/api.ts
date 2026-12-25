@@ -14,6 +14,15 @@ import type {
   StopResponse,
 } from "../../../shared/assistant/lifecycle";
 import type { FieldErrors, SubmitRequest, SubmitResponse } from "../../../shared/assistant/consultation";
+import type {
+  Guide,
+  HandoffRequest,
+  HandoffResponse,
+  PublicStatus,
+  ServiceId,
+  SupportEvent,
+  Symptom,
+} from "../../../shared/assistant/support";
 import { API_BASE_URL } from "./settings";
 
 const TIMEOUT_MS = 15_000;
@@ -109,6 +118,17 @@ export const endSession = (sessionId: string) => request<EndResponse>(sessionPat
 
 export const deleteSession = (sessionId: string) =>
   request<DeletionResponse>(sessionPath(sessionId), undefined, {}, "DELETE");
+
+export const fetchStatus = (serviceId: ServiceId) => request<PublicStatus>(`/public-status?serviceId=${serviceId}`);
+
+export const fetchGuides = (serviceId: ServiceId, symptom: Symptom) =>
+  request<{ guides: Guide[] }>(`/support-guidance?serviceId=${serviceId}&symptom=${symptom}`);
+
+export const sendSupportEvent = (sessionId: string, event: SupportEvent) =>
+  request<void>(sessionPath(sessionId, "support-events"), undefined, { event });
+
+export const createHandoff = (sessionId: string, handoff: HandoffRequest) =>
+  request<HandoffResponse>(sessionPath(sessionId, "support-handoffs"), undefined, handoff);
 
 export type FinalEvent = Extract<StreamEvent, { type: "final" }>;
 

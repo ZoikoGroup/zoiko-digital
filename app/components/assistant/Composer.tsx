@@ -52,6 +52,7 @@ export default function Composer({ inputRef, value, pending, blocked, onChange, 
           ref={inputRef}
           rows={1}
           value={value}
+          dir="auto"
           maxLength={MAX_MESSAGE_LENGTH}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={handleKeyDown}
@@ -60,7 +61,7 @@ export default function Composer({ inputRef, value, pending, blocked, onChange, 
           className="field-sizing-content block max-h-28 min-h-11 w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base leading-6 placeholder:text-slate-500 focus-visible:border-[#007C83] focus-visible:outline-2 focus-visible:outline-[#007C83] min-[601px]:text-sm"
         />
         {value.length >= COUNTER_FROM && (
-          <p className="absolute -top-5 right-0 rounded bg-white px-1 text-[11px] text-slate-600" role="status">
+          <p className="absolute -top-5 end-0 rounded bg-white px-1 text-[0.6875rem] text-slate-600" role="status">
             {value.length} / {MAX_MESSAGE_LENGTH}
           </p>
         )}

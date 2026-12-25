@@ -22,7 +22,7 @@ const PRIMARY =
   "min-h-11 w-full rounded-lg bg-[#2EF2DA] px-4 text-sm font-bold text-[#0F1F3D] hover:bg-[#25dcc6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007C83] disabled:opacity-60";
 const SECONDARY =
   "min-h-11 w-full rounded-lg border border-slate-300 px-4 text-sm font-semibold hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007C83] disabled:opacity-60";
-const LINK = "min-h-8 text-[13px] font-semibold text-[#007C83] underline focus-visible:outline-2 focus-visible:outline-[#007C83]";
+const LINK = "min-h-8 text-[0.8125rem] font-semibold text-[#007C83] underline focus-visible:outline-2 focus-visible:outline-[#007C83]";
 const CONTROL =
   "w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-[#0F1F3D] focus-visible:outline-2 focus-visible:outline-[#007C83] aria-[invalid=true]:border-red-600 min-[601px]:text-sm";
 
@@ -80,7 +80,7 @@ export default function ConsultationForm({ flow, messages, onNavigate }: Props) 
     const describedBy = [hint && `${fieldId(field)}-hint`, error && `${fieldId(field)}-error`].filter(Boolean).join(" ");
     return (
       <div>
-        <label htmlFor={fieldId(field)} className="mb-1 block text-[13px] font-semibold">
+        <label htmlFor={fieldId(field)} className="mb-1 block text-[0.8125rem] font-semibold">
           {label}
         </label>
         {hint && (
@@ -206,7 +206,7 @@ export default function ConsultationForm({ flow, messages, onNavigate }: Props) 
       }}
     >
       <button type="button" onClick={flow.close} disabled={sending} className={`${LINK} inline-flex items-center gap-1`}>
-        <ArrowLeft aria-hidden="true" className="size-4" /> Back to conversation
+        <ArrowLeft aria-hidden="true" className="rtl:rotate-180 size-4" /> Back to conversation
       </button>
 
       {step === 0 && heading("Project discovery • Step 1 of 3", "What would you like to achieve?")}
@@ -215,9 +215,9 @@ export default function ConsultationForm({ flow, messages, onNavigate }: Props) 
       {step === REVIEW_STEP && heading("Review and send", "Check your request")}
 
       {invalid.length > 0 && (
-        <div ref={summaryRef} tabIndex={-1} role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-[13px] text-red-900">
+        <div ref={summaryRef} tabIndex={-1} role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-[0.8125rem] text-red-900">
           <p className="font-semibold">Please check:</p>
-          <ul className="list-disc pl-5">
+          <ul className="list-disc ps-5">
             {invalid.map((field) => (
               <li key={field}>
                 <a
@@ -244,7 +244,7 @@ export default function ConsultationForm({ flow, messages, onNavigate }: Props) 
               {Object.entries(GOALS).map(([value, label], index) => (
                 <label
                   key={value}
-                  className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-[13px] font-semibold has-checked:border-[#0E9F9A] has-checked:bg-teal-50 has-focus-visible:outline-2 has-focus-visible:outline-[#007C83]"
+                  className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-[0.8125rem] font-semibold has-checked:border-[#0E9F9A] has-checked:bg-teal-50 has-focus-visible:outline-2 has-focus-visible:outline-[#007C83]"
                 >
                   <input
                     id={index === 0 ? fieldId("goal") : undefined}
@@ -277,7 +277,7 @@ export default function ConsultationForm({ flow, messages, onNavigate }: Props) 
           {area("context", "Current systems and desired outcomes", "Don't include credentials or production data.")}
           {select("timeline", TIMELINES, "Timeline")}
           <fieldset className="space-y-2">
-            <legend className="text-[13px] font-semibold">Budget range</legend>
+            <legend className="text-[0.8125rem] font-semibold">Budget range</legend>
             <div className="grid grid-cols-[5.5rem_1fr_1fr] gap-2">
               {control("currency", (props) => (
                 <select {...props} value={draft.currency} onChange={(event) => flow.update("currency", event.target.value)}>
@@ -310,7 +310,7 @@ export default function ConsultationForm({ flow, messages, onNavigate }: Props) 
           {text("email", "Email", "email", "email")}
           {text("phone", "Phone (only needed for a call)", "tel", "tel", "Include the country code, for example +44.")}
           <fieldset>
-            <legend className="mb-1 text-[13px] font-semibold">Contact me by</legend>
+            <legend className="mb-1 text-[0.8125rem] font-semibold">Contact me by</legend>
             <div className="flex gap-4">
               {CHANNELS.map((channel) => (
                 <label key={channel} className="flex min-h-11 items-center gap-2 text-sm capitalize">
@@ -328,12 +328,12 @@ export default function ConsultationForm({ flow, messages, onNavigate }: Props) 
           </fieldset>
           {messages.length > 0 && (
             <fieldset id={fieldId("excerptIds")} tabIndex={-1}>
-              <legend className="text-[13px] font-semibold">Attach messages from this chat (optional)</legend>
+              <legend className="text-[0.8125rem] font-semibold">Attach messages from this chat (optional)</legend>
               <p className="mb-1 text-xs text-slate-600">Nothing from the chat is sent unless you tick it.</p>
               {messages.map((message) => {
                 const chosen = draft.excerptIds.includes(message.id);
                 return (
-                  <label key={message.id} className="flex min-h-11 items-start gap-2 py-1 text-[13px]">
+                  <label key={message.id} className="flex min-h-11 items-start gap-2 py-1 text-[0.8125rem]">
                     <input
                       type="checkbox"
                       className="mt-1 accent-[#007C83]"
@@ -371,12 +371,12 @@ export default function ConsultationForm({ flow, messages, onNavigate }: Props) 
       )}
 
       {status.state === "editing" && status.message && (
-        <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-[13px] text-amber-950">
+        <p role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-[0.8125rem] text-amber-950">
           {status.message}
         </p>
       )}
       {status.state === "unconfirmed" && (
-        <div role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-[13px] text-amber-950">
+        <div role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-[0.8125rem] text-amber-950">
           <p className="font-semibold">We could not confirm receipt.</p>
           <p>Trying again is safe: it won&apos;t create a duplicate unless you change the request.</p>
           <p className="mt-1">
@@ -456,15 +456,18 @@ function Summary({
   return (
     <dl className="divide-y divide-slate-100 rounded-lg border border-slate-200 text-sm">
       {rows.map(({ field, value }) => (
-        <div key={field} className="flex items-start gap-2 px-3 py-2">
-          <div className="min-w-0 flex-1">
-            <dt className="text-xs text-slate-500">{LABELS[field]}</dt>
-            <dd className="whitespace-pre-wrap break-words">{value}</dd>
-          </div>
+        // A definition list may only contain terms and descriptions, so the button sits in its own.
+        <div key={field} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 px-3 py-2">
+          <dt className="text-xs text-slate-500">{LABELS[field]}</dt>
+          <dd dir="auto" className="col-start-1 whitespace-pre-wrap break-words">
+            {value}
+          </dd>
           {onEdit && (
-            <button type="button" className={LINK} onClick={() => onEdit(field)}>
-              Edit<span className="sr-only"> {LABELS[field]}</span>
-            </button>
+            <dd className="col-start-2 row-span-2 row-start-1">
+              <button type="button" className={LINK} onClick={() => onEdit(field)}>
+                Edit<span className="sr-only"> {LABELS[field]}</span>
+              </button>
+            </dd>
           )}
         </div>
       ))}

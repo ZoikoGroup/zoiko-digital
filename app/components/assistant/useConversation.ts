@@ -53,12 +53,14 @@ export function useConversation() {
   const [feedbackDetailsEnabled, setFeedbackDetailsEnabled] = useState(false);
   const [answersEnabled, setAnswersEnabled] = useState(false);
   const [consultationsEnabled, setConsultationsEnabled] = useState(false);
+  const [support, setSupport] = useState({ triage: false, portal: false });
 
   const checkAvailability = useCallback((signal?: AbortSignal) => {
     fetchConfig(signal).then(
       (config) => {
         setAnswersEnabled(config.answersEnabled);
         setConsultationsEnabled(config.enabled && config.consultationsEnabled);
+        setSupport({ triage: config.enabled && config.supportEnabled, portal: config.enabled && config.portalEnabled });
         setFeedbackDetailsEnabled(config.feedbackDetailsEnabled);
         dispatch({ type: "problem", problem: config.enabled ? null : { kind: "unavailable" } });
       },
@@ -245,6 +247,7 @@ export function useConversation() {
     online,
     answersEnabled,
     consultationsEnabled,
+    support,
     feedbackDetailsEnabled,
     ensureSession,
     dropSession,

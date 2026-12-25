@@ -30,6 +30,17 @@ Then check answer quality against the real model (this costs money):
 npm --prefix assistant-api run eval
 ```
 
+## Testing
+
+```bash
+npm run assistant:test   # unit and API tests
+npm run assistant:e2e    # browser, accessibility and release checks: website running, port 8787 free
+```
+
+The browser checks need Python with Playwright and Google Chrome. Add suite names to run only some, for example
+`npm run assistant:e2e -- a11y`. The load test is described at the top of [`scripts/load.ts`](scripts/load.ts).
+Deployment, monitoring and release steps are in the [runbook](RUNBOOK.md).
+
 ## Updating what the assistant knows
 
 1. Approve pages by listing them in `SOURCES` in [`catalog.ts`](../shared/assistant/catalog.ts). Legal, pricing,
@@ -120,6 +131,38 @@ in the same database: read them with `npm run assistant:requests -- feedback` an
 `INTAKE_RETENTION_DAYS` also deletes old feedback. In production without `INTAKE_ENCRYPTION_KEY`, comments are not
 offered. Downloading a transcript is not built: it needs privacy approval first.
 
+## Existing-client support
+
+**Public triage (on by default).** The "Existing client support" action asks for the service, the problem and how far
+work is blocked, then offers public status, approved guides and contact routes. It needs no sign-in.
+
+- **Status** comes from a JSON feed you publish (`STATUS_FEED_URL`):
+  `{ "observedAt": "<ISO time>", "services": { "web_app": "operational|degraded|outage" }, "incidents": [{ "id", "title", "services": ["web_app"], "updatedAt", "url" }] }`.
+  Service ids are `web_app`, `cloud_it`, `integration` and `other`. Incident links must be on the same site as
+  `STATUS_PAGE_URL`. With no feed, a broken one or one older than 10 minutes, visitors are told the status is
+  unavailable or out of date, never that all is well.
+- **Guides** are in [`knowledge/support-guides.json`](knowledge/support-guides.json). Only entries with
+  `"approved": true` and a future `reviewBy` date are shown, and never for account or security problems.
+  **None are approved yet**: the Support team needs to write and sign off the first ones.
+- **Security concerns** skip troubleshooting and go to the team email. Publish a dedicated security address and use it
+  instead.
+
+**Signed-in requests (off by default).** With the portal on, visitors can carry a short summary to `/support-portal`,
+sign in with your identity provider (OpenID Connect, authorization code with PKCE) and submit a ticket. The summary is
+held for 10 minutes against a cookie in their browser; nothing goes in a URL. To switch it on:
+
+1. Register a client with the identity provider, with redirect URI `https://<site>/api/v1/support/auth/callback`.
+2. The ID token must list the person's organizations in a claim: `[{ "id": "...", "name": "..." }]` or `["id"]`.
+3. Point `SUPPORT_WEBHOOK_URL` at the ticketing system. It receives the same signed format as consultations, and
+   should treat a repeated `requestId` as the same ticket.
+4. Set the variables below, then `SUPPORT_PORTAL_ENABLED=true`.
+
+Tickets are stored encrypted in their own database (`<INTAKE_DATABASE>.tickets`) until delivered. The receipt confirms
+storage only, not assignment. `npm run assistant:requests -- list --tickets` shows them.
+
+To try it locally, `npm run assistant:e2e -- support` uses a made-up identity provider
+([`e2e/idp-stand-in.ts`](e2e/idp-stand-in.ts)). Never deploy that file's server.
+
 ## Data
 
 The last few exchanges are held in memory for follow-up questions and are gone when the session expires or the server
@@ -147,6 +190,21 @@ outcomes, timings, token counts, ratings and request references, never message t
 | `INTAKE_ENCRYPTION_KEY` | API | generated in dev, **required in production** | 32 random bytes, base64 |
 | `INTAKE_DATABASE` | API | `assistant-api/data/intake.db` | Put it on persistent storage |
 | `INTAKE_RETENTION_DAYS` | API | keep | Delete delivered requests and feedback after this many days |
+| `ASSISTANT_CONTROL_FILE` | API | | JSON switches read while running: see the runbook |
+| `ASSISTANT_ROLLOUT_PERCENT` | API | `100` | Share of visitors shown the assistant |
+| `ASSISTANT_DAILY_ANSWER_LIMIT` | API | `1000` | Model calls per UTC day |
+| `ASSISTANT_MAX_CONCURRENT_ANSWERS` | API | `20` | Answers generated at once |
+| `STATUS_FEED_URL` | API | | Service status feed |
+| `STATUS_PAGE_URL` | API | | Public status page |
+| `STATUS_MAX_AGE_SECONDS` | API | `600` | Older feeds are labelled out of date |
+| `SUPPORT_PORTAL_ENABLED` | API | **off** | Signed-in support requests |
+| `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | API | | Identity provider (secret optional for public clients) |
+| `OIDC_REDIRECT_URI` | API | | `https://<site>/api/v1/support/auth/callback` |
+| `OIDC_ORGANIZATIONS_CLAIM` | API | `organizations` | Claim listing the person's organizations |
+| `SUPPORT_PORTAL_URL` | API | | `https://<site>/support-portal` |
+| `SUPPORT_WEBHOOK_URL`, `SUPPORT_WEBHOOK_SECRET` | API | | Ticketing receiver (required in production) |
+| `METRICS_TOKEN` | API | off | Enables `GET /metrics` (24+ characters in production) |
+| `NEXT_PUBLIC_ASSISTANT_STAGED_RELEASE` | Website build | on | `false` stops the release check on page load |
 | `NEXT_PUBLIC_ASSISTANT_ENABLED` | Website build | on in dev, **off in production** | Show the widget |
 | `NEXT_PUBLIC_ASSISTANT_API_URL` | Website build | `/api/v1/public-assistant` | API address |
 
@@ -162,13 +220,25 @@ outcomes, timings, token counts, ratings and request references, never message t
 - `POST /api/v1/public-assistant/sessions/{id}/messages/{clientMessageId}/stop`
 - `PUT  /api/v1/public-assistant/sessions/{id}/messages/{messageId}/feedback`
 - `POST /api/v1/public-assistant/sessions/{id}/consultations` (needs an `Idempotency-Key` UUID)
+- `GET  /api/v1/public-assistant/public-status?serviceId=`
+- `GET  /api/v1/public-assistant/support-guidance?serviceId=&symptom=`
+- `POST /api/v1/public-assistant/sessions/{id}/support-events`
+- `POST /api/v1/public-assistant/sessions/{id}/support-handoffs`
 - `GET  /healthz`
+
+Signed-in support (exists only when configured):
+
+- `GET  /api/v1/support/auth/login` and `/auth/callback`, `POST /auth/logout`
+- `GET  /api/v1/support/me`
+- `POST /api/v1/support/handoffs/redeem`
+- `POST /api/v1/support/tickets` (needs `Idempotency-Key` and `X-CSRF-Token`)
+- `GET  /api/v1/support/requests/{reference}`
 
 Content, quick actions and allowed destinations live in [`shared/assistant/catalog.ts`](../shared/assistant/catalog.ts).
 
 ## Before production
 
-1. Host this service and proxy `/api/v1/public-assistant/` to it from the website's domain, with TLS.
+1. Host this service and proxy `/api/v1/public-assistant/` and `/api/v1/support/` to it from the website's domain, with TLS.
 2. Set `NODE_ENV=production`, `ALLOWED_ORIGINS`, and `TRUST_PROXY=true` behind that proxy.
 3. Turn off response buffering in the proxy for the messages endpoint, or answers will not stream.
 4. Set a spending limit on the Anthropic account. Rate limits slow abuse down but do not cap the bill.

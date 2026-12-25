@@ -1,11 +1,10 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import {
   API_PREFIX,
   CLIENT_HEADER,
   CONFIG_VERSION,
   type ConfigResponse,
-  type ErrorCode,
   type ErrorResponse,
   type MessageRequest,
   type SessionResponse,
@@ -18,17 +17,34 @@ import {
   type SnapshotResponse,
   type StopResponse,
 } from "../../shared/assistant/lifecycle.ts";
+import {
+  IMPACTS,
+  MAX_SUMMARY,
+  SUPPORT_NOTICE_VERSION,
+  SUPPORT_SERVICES,
+  SYMPTOMS,
+  type HandoffRequest,
+  type HandoffResponse,
+  type ServiceId,
+  type Symptom,
+} from "../../shared/assistant/support.ts";
 import { redact } from "../../shared/assistant/redact.ts";
 import { generateAnswer, type Answer, type Answerer } from "./answer.ts";
+import { createDailyBudget } from "./budget.ts";
+import { assertTrustedRead, assertTrustedWrite, clientIp, HttpError, readCookie, readJson, send } from "./http.ts";
 import type { ServerConfig } from "./config.ts";
+import type { Controls } from "./controls.ts";
+import { createMetrics } from "./metrics.ts";
 import { RateLimiter } from "./rateLimit.ts";
 import type { Intake } from "./intake.ts";
-import { intentReply, NO_MODEL_REPLY, routedReply } from "./replies.ts";
+import { BUDGET_REPLY, intentReply, NO_MODEL_REPLY, routedReply } from "./replies.ts";
 import { SessionStore, type Session } from "./sessions.ts";
 import type { Store } from "./store.ts";
+import { findGuides, type GuideRecord } from "./support/guides.ts";
+import { createPortal, cookie, HANDOFF_COOKIE, SUPPORT_PREFIX, type PortalOptions } from "./support/portal.ts";
+import type { createStatusSource } from "./support/status.ts";
 import { parseFeedback, parseMessageRequest } from "./validate.ts";
 
-const MAX_BODY_BYTES = 16 * 1024;
 const MESSAGES_PATH = new RegExp(`^${API_PREFIX}/sessions/([0-9a-f-]{36})/messages$`);
 const CONSULTATIONS_PATH = new RegExp(`^${API_PREFIX}/sessions/([0-9a-f-]{36})/consultations$`);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -36,20 +52,9 @@ const SESSION_PATH = new RegExp(`^${API_PREFIX}/sessions/([0-9a-f-]{36})$`);
 const END_PATH = new RegExp(`^${API_PREFIX}/sessions/([0-9a-f-]{36})/end$`);
 const STOP_PATH = new RegExp(`^${API_PREFIX}/sessions/([0-9a-f-]{36})/messages/([0-9a-f-]{36})/stop$`);
 const FEEDBACK_PATH = new RegExp(`^${API_PREFIX}/sessions/([0-9a-f-]{36})/messages/([0-9a-f-]{36})/feedback$`);
+const HANDOFF_PATH = new RegExp(`^${API_PREFIX}/sessions/([0-9a-f-]{36})/support-handoffs$`);
+const SUPPORT_EVENT_PATH = new RegExp(`^${API_PREFIX}/sessions/([0-9a-f-]{36})/support-events$`);
 const RECEIPT_PATH = new RegExp(`^${API_PREFIX}/privacy-requests/([A-Za-z0-9_-]{24})$`);
-
-class HttpError extends Error {
-  status: number;
-  code: ErrorCode;
-  retryAfter?: number;
-
-  constructor(status: number, code: ErrorCode, message: string, retryAfter?: number) {
-    super(message);
-    this.status = status;
-    this.code = code;
-    this.retryAfter = retryAfter;
-  }
-}
 
 export interface AppOptions {
   now?: () => number;
@@ -63,10 +68,47 @@ export interface AppOptions {
   onReceived?: () => void;
   /** Receives operational events. They never contain message text. */
   log?: (event: Record<string, unknown>) => void;
+  /** Public support triage. Omit to leave it out. */
+  support?: { status: ReturnType<typeof createStatusSource>; guides: GuideRecord[] };
+  /** Signed-in support. Omit unless the identity provider and ticketing are configured. */
+  portal?: PortalOptions;
+  /** Switches that can change while running. Omit to use the configuration as it is. */
+  controls?: () => Controls;
+  /** Current delivery backlog, reported as metrics. */
+  backlog?: () => { pending: number; failed: number };
 }
 
 export function createApp(config: ServerConfig, options: AppOptions = {}) {
-  const { now = Date.now, answerer, intake, reviews, onReceived, log = () => {} } = options;
+  const { now = Date.now, answerer, intake, reviews, onReceived, backlog } = options;
+  const metrics = createMetrics();
+  const log = (event: Record<string, unknown>) => {
+    metrics.event(String(event.event));
+    options.log?.(event);
+  };
+  const defaults: Controls = {
+    enabled: config.enabled,
+    answers: true,
+    consultations: true,
+    support: true,
+    portal: true,
+    rolloutPercent: config.rolloutPercent,
+  };
+  const controls = options.controls ?? (() => defaults);
+  const activeAnswerer = () => (controls().answers ? answerer : undefined);
+  const activeIntake = () => (controls().consultations ? intake : undefined);
+  const budget = createDailyBudget(config.dailyAnswerLimit, now);
+  const activeSupport = () => (controls().support ? options.support : undefined);
+  const portalOn = () => controls().enabled && controls().portal;
+  const portal =
+    options.portal &&
+    createPortal(options.portal, {
+      allowedOrigins: config.allowedOrigins,
+      secureCookies: config.secureCookies,
+      trustProxy: config.trustProxy,
+      now,
+      log,
+      enabled: portalOn,
+    });
   const sessions = new SessionStore({
     idleMs: config.sessionIdleMs,
     absoluteMs: config.sessionAbsoluteMs,
@@ -79,67 +121,22 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
   const submissionLimiter = new RateLimiter(config.submissionsPerMinutePerIp, 60_000, now);
   const feedbackLimiter = new RateLimiter(config.messagesPerMinutePerSession, 60_000, now);
   const receiptLimiter = new RateLimiter(config.sessionsPerMinutePerIp, 60_000, now);
+  const requestLimiter = new RateLimiter(config.requestsPerMinutePerIp, 60_000, now);
   let generating = 0;
 
-  function send(res: ServerResponse, status: number, body?: object) {
-    res.statusCode = status;
-    if (body) res.setHeader("Content-Type", "application/json; charset=utf-8");
-    res.end(body ? JSON.stringify(body) : undefined);
-  }
-
-  /** CSRF defence for state-changing requests: known origin, JSON body, custom header. */
-  function assertTrustedWrite(req: IncomingMessage) {
-    const { origin } = req.headers;
-    if (!origin || !config.allowedOrigins.includes(origin)) {
-      throw new HttpError(403, "forbidden_origin", "This origin is not allowed.");
-    }
-    if (req.headers[CLIENT_HEADER] !== "web" || !req.headers["content-type"]?.startsWith("application/json")) {
-      throw new HttpError(400, "invalid_request", "Missing required request headers.");
-    }
-  }
-
-  function clientIp(req: IncomingMessage): string {
-    if (config.trustProxy) {
-      // The last entry is the one our own proxy appended; earlier ones can be forged.
-      const forwarded = String(req.headers["x-forwarded-for"] ?? "").split(",").pop()?.trim();
-      if (forwarded) return forwarded;
-    }
-    return req.socket.remoteAddress ?? "unknown";
-  }
+  const trustedWrite = (req: IncomingMessage) => assertTrustedWrite(req, config.allowedOrigins);
+  const ipOf = (req: IncomingMessage) => clientIp(req, config.trustProxy);
 
   function assertWithinLimit(limiter: RateLimiter, key: string) {
     const retryAfter = limiter.hit(key);
     if (retryAfter) throw new HttpError(429, "rate_limited", "Too many requests. Please wait.", retryAfter);
   }
 
-  async function readJson(req: IncomingMessage): Promise<unknown> {
-    const chunks: Buffer[] = [];
-    let size = 0;
-    for await (const chunk of req) {
-      size += chunk.length;
-      // Keep draining oversized bodies so the client can still read the 413.
-      if (size <= MAX_BODY_BYTES) chunks.push(chunk);
-    }
-    if (size > MAX_BODY_BYTES) throw new HttpError(413, "payload_too_large", "Request body is too large.");
-    try {
-      return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-    } catch {
-      throw new HttpError(400, "invalid_request", "Request body must be valid JSON.");
-    }
-  }
-
-  function readCookie(req: IncomingMessage, name: string): string | undefined {
-    for (const part of (req.headers.cookie ?? "").split(";")) {
-      const [key, ...value] = part.trim().split("=");
-      if (key === name) return value.join("=");
-    }
-  }
-
   const cookieName = (sessionId: string) => `zda_${sessionId}`;
 
   function createSession(req: IncomingMessage, res: ServerResponse) {
-    assertTrustedWrite(req);
-    assertWithinLimit(sessionLimiter, clientIp(req));
+    trustedWrite(req);
+    assertWithinLimit(sessionLimiter, ipOf(req));
     req.resume();
 
     const created = sessions.create();
@@ -179,7 +176,7 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
 
   /** A conversation that can still be written to. */
   function resumeSession(req: IncomingMessage, sessionId: string): Session {
-    assertTrustedWrite(req);
+    trustedWrite(req);
     const session = sessions.resume(sessionId, token(req, sessionId));
     assertLive(session);
     return session;
@@ -208,10 +205,15 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
     if ("intentId" in message) return { reply: intentReply(message.intentId), outcome: "fixed" };
     const routed = routedReply(message.text);
     if (routed) return { reply: routed, outcome: "fixed" };
-    if (!answerer) return { reply: NO_MODEL_REPLY, outcome: "fixed" };
+    const model = activeAnswerer();
+    if (!model) return { reply: NO_MODEL_REPLY, outcome: "fixed" };
+    if (!budget.take()) {
+      log({ event: "ALERT_answer_budget_spent", limit: budget.limit });
+      return { reply: BUDGET_REPLY, outcome: "fixed" };
+    }
 
     const question = redact(message.text);
-    const answer = await generateAnswer(answerer, question, [...session.history], onDelta, signal);
+    const answer = await generateAnswer(model, question, [...session.history], onDelta, signal);
     if (answer.outcome === "answered" && !signal.aborted) sessions.addToHistory(session, question, answer.reply.paragraphs.join("\n"));
     return answer;
   }
@@ -237,8 +239,8 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
     }
 
     assertWithinLimit(messageLimiter, session.id);
-    const usesModel = "text" in message && answerer !== undefined && !routedReply(message.text);
-    if (usesModel) assertWithinLimit(questionLimiter, clientIp(req));
+    const usesModel = "text" in message && activeAnswerer() !== undefined && !routedReply(message.text);
+    if (usesModel) assertWithinLimit(questionLimiter, ipOf(req));
     if (session.active) throw new HttpError(409, "conflict", "Please wait for the current answer to finish.");
     if (usesModel && generating >= config.maxConcurrentAnswers) {
       throw new HttpError(503, "unavailable", "The assistant is busy. Please try again shortly.");
@@ -261,10 +263,17 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
     const requestId = randomUUID();
     const send = openStream(res, requestId, session);
     send({ type: "accepted", clientMessageId: message.clientMessageId });
+    if (usesModel) metrics.time("ack", now() - startedAt);
 
     try {
       const signal = AbortSignal.any([stopped.signal, AbortSignal.timeout(config.answerTimeoutMs)]);
-      const answer = await answerFor(message, session, (text) => send({ type: "delta", text }), signal);
+      let spoke = false;
+      const onDelta = (text: string) => {
+        if (!spoke && usesModel) metrics.time("first_text", now() - startedAt);
+        spoke = true;
+        send({ type: "delta", text });
+      };
+      const answer = await answerFor(message, session, onDelta, signal);
       stopped.signal.throwIfAborted();
       const final = send({
         type: "final",
@@ -275,6 +284,7 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
       session.replies.set(message.clientMessageId, { fingerprint, final });
       session.version += 1;
       if ("text" in message) session.excerpts.set(message.clientMessageId, redact(message.text));
+      if (usesModel) metrics.time("final", now() - startedAt);
       log({ event: answer.outcome, requestId, ms: now() - startedAt, ...answer.usage });
     } catch (error) {
       // Forget the attempt so the same message can be retried.
@@ -341,11 +351,7 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
 
   /** What the server holds, so a client that lost its connection can check before sending again. */
   function getSnapshot(req: IncomingMessage, res: ServerResponse, sessionId: string) {
-    // The custom header forces a CORS preflight; same-origin GETs carry no Origin header.
-    const { origin } = req.headers;
-    if ((origin && !config.allowedOrigins.includes(origin)) || req.headers[CLIENT_HEADER] !== "web") {
-      throw new HttpError(403, "forbidden_origin", "This request is not allowed.");
-    }
+    assertTrustedRead(req, config.allowedOrigins);
     const session = ownSession(req, sessionId);
     const body: SnapshotResponse = {
       state: session.ended ? "ended" : "active",
@@ -372,7 +378,7 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
 
   /** Ends the chat. Requests already submitted are separate records and are not touched. */
   async function postEnd(req: IncomingMessage, res: ServerResponse, sessionId: string) {
-    assertTrustedWrite(req);
+    trustedWrite(req);
     const session = ownSession(req, sessionId);
     const body = (await readJson(req)) as { expectedVersion?: unknown } | null;
     const expected = body?.expectedVersion;
@@ -387,7 +393,7 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
   }
 
   async function deleteSession(req: IncomingMessage, res: ServerResponse, sessionId: string) {
-    assertTrustedWrite(req);
+    trustedWrite(req);
     await readJson(req);
     const repeat = sessions.deletionOf(sessionId, token(req, sessionId));
     if (repeat) return send(res, 200, { status: "completed", ...repeat } satisfies DeletionResponse);
@@ -406,7 +412,7 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
   }
 
   function getDeletionStatus(req: IncomingMessage, res: ServerResponse, receipt: string) {
-    assertWithinLimit(receiptLimiter, clientIp(req));
+    assertWithinLimit(receiptLimiter, ipOf(req));
     const deletion = sessions.deletionByReceipt(receipt);
     if (!deletion) throw new HttpError(404, "not_found", "Not found.");
     send(res, 200, { status: "completed", ...deletion } satisfies DeletionStatus);
@@ -414,13 +420,16 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
 
   async function postConsultation(req: IncomingMessage, res: ServerResponse, sessionId: string) {
     const session = resumeSession(req, sessionId);
-    if (!intake) throw new HttpError(503, "unavailable", "Requests can't be accepted right now.");
+    const accept = activeIntake();
+    if (!accept) throw new HttpError(503, "unavailable", "Requests can't be accepted right now.");
     const key = String(req.headers["idempotency-key"] ?? "");
     if (!UUID.test(key)) throw new HttpError(400, "invalid_request", "A valid Idempotency-Key is required.");
     const body = await readJson(req);
-    assertWithinLimit(submissionLimiter, clientIp(req));
+    assertWithinLimit(submissionLimiter, ipOf(req));
 
-    const result = intake(key, body, session.excerpts);
+    const startedAt = now();
+    const result = accept(key, body, session.excerpts);
+    metrics.time("intake", now() - startedAt);
     if (result.status === 400) throw new HttpError(400, "invalid_request", "The request is not valid.");
     if (result.status === 409) {
       throw new HttpError(409, "conflict", "This request changed or the privacy notice was updated.");
@@ -436,29 +445,137 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
     send(res, result.status, result.body);
   }
 
+  /** For monitoring only. Looks like any unknown path without the token. */
+  function getMetrics(req: IncomingMessage, res: ServerResponse) {
+    const given = Buffer.from(req.headers.authorization ?? "");
+    const expected = Buffer.from(`Bearer ${config.metricsToken}`);
+    if (!config.metricsToken || given.length !== expected.length || !timingSafeEqual(given, expected)) {
+      throw new HttpError(404, "not_found", "Not found.");
+    }
+    const queue = backlog?.() ?? { pending: 0, failed: 0 };
+    res.setHeader("Content-Type", "text/plain; version=0.0.4; charset=utf-8");
+    res.end(
+      metrics.render({
+        assistant_enabled: Number(controls().enabled),
+        assistant_answers_used_today: budget.used(),
+        assistant_answers_daily_limit: budget.limit,
+        assistant_answers_in_progress: generating,
+        assistant_deliveries_pending: queue.pending,
+        assistant_deliveries_failed: queue.failed,
+      }),
+    );
+  }
+
+  const has = <T extends object>(options: T, key: unknown): key is keyof T & string =>
+    typeof key === "string" && Object.hasOwn(options, key);
+
+  /** Status and guides are public information: no session, nothing about the visitor. */
+  async function getSupport(req: IncomingMessage, res: ServerResponse, path: string) {
+    const support = activeSupport();
+    if (!support) throw new HttpError(503, "unavailable", "Support information is unavailable.");
+    const query = new URL(req.url!, "http://internal").searchParams;
+    const serviceId = query.get("serviceId");
+    if (!has(SUPPORT_SERVICES, serviceId)) throw new HttpError(400, "invalid_request", "Unknown service.");
+    if (path === `${API_PREFIX}/public-status`) return send(res, 200, await support.status(serviceId as ServiceId));
+    const symptom = query.get("symptom");
+    if (!has(SYMPTOMS, symptom)) throw new HttpError(400, "invalid_request", "Unknown symptom.");
+    log({ event: "support_triage" });
+    send(res, 200, { guides: findGuides(support.guides, serviceId as ServiceId, symptom as Symptom, now()) });
+  }
+
+  /** What visitors did with a guide. Counted only: nothing else is accepted. */
+  async function postSupportEvent(req: IncomingMessage, res: ServerResponse, sessionId: string) {
+    resumeSession(req, sessionId);
+    const body = (await readJson(req)) as { event?: unknown } | null;
+    const event = body?.event;
+    if (event !== "resolved" && event !== "escalated" && event !== "source_opened") {
+      throw new HttpError(400, "invalid_request", "Unknown event.");
+    }
+    log({ event: `support_${event}` });
+    send(res, 204);
+  }
+
+  /** Holds the approved summary for ten minutes, bound to this browser, until sign-in. */
+  async function postHandoff(req: IncomingMessage, res: ServerResponse, sessionId: string) {
+    const session = resumeSession(req, sessionId);
+    if (!options.portal || !portalOn()) throw new HttpError(503, "unavailable", "Secure sign-in is unavailable.");
+    const body = ((await readJson(req)) ?? {}) as Partial<HandoffRequest>;
+    assertWithinLimit(submissionLimiter, ipOf(req));
+    const { serviceId, symptom, impactHint, symptomSummary, selectedExcerptIds, noticeVersion, ...rest } = body;
+    if (
+      Object.keys(rest).length > 0 ||
+      !has(SUPPORT_SERVICES, serviceId) ||
+      !has(SYMPTOMS, symptom) ||
+      !has(IMPACTS, impactHint) ||
+      typeof symptomSummary !== "string" ||
+      symptomSummary.length > MAX_SUMMARY ||
+      !Array.isArray(selectedExcerptIds) ||
+      selectedExcerptIds.length > 6
+    ) {
+      throw new HttpError(400, "invalid_request", "The request is not valid.");
+    }
+    // Security concerns and account problems never go through the chat.
+    if (symptom === "security") throw new HttpError(400, "invalid_request", "Report security concerns directly.");
+    if (noticeVersion !== SUPPORT_NOTICE_VERSION) throw new HttpError(409, "conflict", "The privacy notice was updated.");
+    const excerpts = selectedExcerptIds.map((id) => session.excerpts.get(id));
+    if (excerpts.some((text) => text === undefined)) {
+      throw new HttpError(422, "invalid_request", "Some selected messages are no longer available.");
+    }
+    const handoff = options.portal.handoffs.create({
+      serviceId: serviceId as ServiceId,
+      symptom: symptom as Symptom,
+      impactHint: impactHint as HandoffRequest["impactHint"],
+      summary: redact(symptomSummary.trim()),
+      excerpts: excerpts as string[],
+      draftVersion: 1,
+    });
+    if (!handoff) throw new HttpError(503, "unavailable", "Please try again shortly.");
+    log({ event: "support_handoff" });
+    // Lax, so it is still there when the identity provider sends the visitor back.
+    res.setHeader("Set-Cookie", cookie(HANDOFF_COOKIE, handoff.cookie, 600, config.secureCookies, "Lax"));
+    send(res, 201, { expiresAt: new Date(handoff.expiresAt).toISOString() } satisfies HandoffResponse);
+  }
+
   async function route(req: IncomingMessage, res: ServerResponse) {
     const path = (req.url ?? "/").split("?")[0];
 
+    if (req.method === "GET" && path === "/healthz") return send(res, 200, { status: "ok" });
+    if (req.method === "GET" && path === "/metrics") return getMetrics(req, res);
+    assertWithinLimit(requestLimiter, ipOf(req));
+
     if (req.method === "OPTIONS") {
       res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
-      res.setHeader("Access-Control-Allow-Headers", `content-type, idempotency-key, ${CLIENT_HEADER}`);
+      res.setHeader("Access-Control-Allow-Headers", `content-type, idempotency-key, x-csrf-token, ${CLIENT_HEADER}`);
       res.setHeader("Access-Control-Max-Age", "600");
       return send(res, 204);
     }
-    if (req.method === "GET" && path === "/healthz") return send(res, 200, { status: "ok" });
     if (req.method === "GET" && path === `${API_PREFIX}/config`) {
       const body: ConfigResponse = {
-        enabled: config.enabled,
+        enabled: controls().enabled,
+        rolloutPercent: controls().rolloutPercent,
         configVersion: CONFIG_VERSION,
         locale: "en-US",
         supportedLocales: ["en-US"],
-        answersEnabled: answerer !== undefined,
-        consultationsEnabled: intake !== undefined,
+        answersEnabled: activeAnswerer() !== undefined,
+        consultationsEnabled: activeIntake() !== undefined,
         feedbackDetailsEnabled: reviews !== undefined,
+        supportEnabled: activeSupport() !== undefined,
+        portalEnabled: options.portal !== undefined && portalOn(),
       };
       return send(res, 200, body);
     }
 
+    if (req.method === "GET" && (path === `${API_PREFIX}/public-status` || path === `${API_PREFIX}/support-guidance`)) {
+      return getSupport(req, res, path);
+    }
+    if (path.startsWith(`${SUPPORT_PREFIX}/`)) {
+      // Without a configured portal these paths simply don't exist.
+      if (!portal || !(await portal.handle(req, res, path))) throw new HttpError(404, "not_found", "Not found.");
+      return;
+    }
+
+    const handoff = HANDOFF_PATH.exec(path);
+    const supportEvent = SUPPORT_EVENT_PATH.exec(path);
     const session = SESSION_PATH.exec(path);
     const receipt = RECEIPT_PATH.exec(path);
     // Ending, deleting and checking stay available when the assistant is switched off.
@@ -474,10 +591,13 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
     const consultations = CONSULTATIONS_PATH.exec(path);
     const isSessions = path === `${API_PREFIX}/sessions`;
     const isWrite =
-      (req.method === "POST" && (isSessions || messages || stop || consultations)) || (req.method === "PUT" && feedback);
+      (req.method === "POST" && (isSessions || messages || stop || consultations || handoff || supportEvent)) ||
+      (req.method === "PUT" && feedback);
     if (isWrite) {
       if (stop) return postStop(req, res, stop[1], stop[2]);
-      if (!config.enabled) throw new HttpError(503, "unavailable", "The assistant is unavailable.");
+      if (!controls().enabled) throw new HttpError(503, "unavailable", "The assistant is unavailable.");
+      if (handoff) return postHandoff(req, res, handoff[1]);
+      if (supportEvent) return postSupportEvent(req, res, supportEvent[1]);
       if (consultations) return postConsultation(req, res, consultations[1]);
       if (feedback) return putFeedback(req, res, feedback[1], feedback[2]);
       return messages ? postMessage(req, res, messages[1]) : createSession(req, res);
@@ -499,10 +619,12 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
     }
 
     try {
+      res.once("finish", () => metrics.response(res.statusCode));
       await route(req, res);
     } catch (error) {
       req.resume();
       const known = error instanceof HttpError;
+      if (known && error.status === 429) metrics.event("rate_limited");
       if (!known) console.error("Unhandled error:", error instanceof Error ? error.name : typeof error);
       if (known && error.retryAfter) res.setHeader("Retry-After", String(error.retryAfter));
       const body: ErrorResponse = {
@@ -521,6 +643,8 @@ export function createApp(config: ServerConfig, options: AppOptions = {}) {
     questionLimiter.sweep();
     submissionLimiter.sweep();
     feedbackLimiter.sweep();
+    requestLimiter.sweep();
+    portal?.sweep();
     receiptLimiter.sweep();
   }
 
