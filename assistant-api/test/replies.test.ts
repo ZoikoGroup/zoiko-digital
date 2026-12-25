@@ -63,6 +63,43 @@ describe("security and help", () => {
   });
 });
 
+describe("questions about the assistant and the company", () => {
+  const reply = (text: string) => routedReply(text)?.paragraphs.join(" ") ?? "";
+
+  it("says it is an AI assistant and what it can do", () => {
+    for (const text of [
+      "How you can help me?",
+      "how can you help me",
+      "Hi, what can you do?",
+      "What can you help me with?",
+      "Can you help me?",
+      "who are you?",
+      "Are you a human?",
+      "What is your name?",
+    ]) {
+      assert.match(reply(text), /AI assistant/, text);
+    }
+  });
+
+  it("answers what the company mainly does with the approved summary", () => {
+    for (const text of ["what is main core of zoiko digital?", "What is your core business?", "What does Zoiko Digital do?"]) {
+      assert.match(reply(text), /six service pillars/, text);
+    }
+  });
+
+  it("leaves specific questions to the model", () => {
+    for (const text of [
+      "Can you help me with a cloud migration?",
+      "How can you help my hospital with compliance?",
+      "What can you do about our slow website?",
+      "What is the core of your security approach?",
+      "What does Zoiko Digital do for schools?",
+    ]) {
+      assert.equal(routedReply(text), null, text);
+    }
+  });
+});
+
 describe("the list of sectors", () => {
   it("answers listing questions and leaves specific ones to the model", () => {
     for (const text of ["Which industries do you serve?", "What sectors do you work with?"]) {

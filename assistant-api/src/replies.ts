@@ -98,9 +98,28 @@ const COMPANY_REPLY: Reply = {
   actions: [{ label: "Explore services & solutions", routeId: "services" }, EMAIL_TEAM],
 };
 
-/** The whole message asks who we are. Anything more specific goes to the model. */
+/** Questions about the assistant itself. The website has nothing to search for these. */
+const ASSISTANT_REPLY: Reply = {
+  paragraphs: [
+    "I'm the Zoiko Digital Assistant, an AI assistant on this website. I'm not a person.",
+    "I can help you with:",
+  ],
+  bullets: [
+    "Exploring our services and the industries we work with",
+    "Starting a new project or an RFP",
+    "Finding support if you're already a client",
+    "Reaching our team",
+  ],
+  actions: [{ label: "Explore services & solutions", routeId: "services" }, EMAIL_TEAM],
+};
+
+/** The whole message asks what the assistant is or does, possibly after a greeting. */
+const ASSISTANT =
+  /^\s*((hi|hello|hey)\b[\s,!.]*)?(who\s+(are|r)\s+(you|u)|what\s+are\s+you|what('s|\s+is)\s+your\s+name|(are\s+you|is\s+this)\s+(a\s+|an\s+)?(real\s+)?(bot|chat\s?bot|robot|ai|human|person)|how\s+((can|will|do|would)\s+(you|u)|(you|u)\s+(can|will))\s+help(\s+(me|us))?|what\s+(all\s+)?(can|do)\s+(you|u)\s+(do|help(\s+(me|us))?(\s+with)?)(\s+for\s+(me|us))?|what\s+(you|u)\s+can\s+do(\s+for\s+(me|us))?|(can|could)\s+(you|u)\s+help(\s+(me|us))?)[\s?.!]*$/i;
+
+/** The whole message asks who we are or what we mainly do. Anything more specific goes to the model. */
 const COMPANY =
-  /^\s*(who\s+(is|are)\s+(zoiko(\s+digital)?|you)|what\s+is\s+zoiko(\s+digital)?|(please\s+)?tell\s+me\s+about\s+(zoiko(\s+digital)?|your\s+company|yourselves))[\s?.!]*$/i;
+  /^\s*(who\s+(is|are)\s+zoiko(\s+digital)?|what\s+is\s+zoiko(\s+digital)?|what\s+does\s+(zoiko(\s+digital)?|your\s+company)\s+do|what\s+is\s+(the\s+)?((main|core)\s+){1,2}(of|business\s+of|focus\s+of)\s+(zoiko(\s+digital)?|your\s+company)|what\s+is\s+(zoiko(\s+digital)?('s|s)?|your)\s+(main|core)\s+(focus|business)|(please\s+)?tell\s+me\s+about\s+(zoiko(\s+digital)?|your\s+company|yourselves))[\s?.!]*$/i;
 
 const SECURITY = [
   /\b(we|i|our|my)\b.{0,40}\b(hacked|breach(ed)?|compromised|data leak|phish(ed|ing)|ransomware)\b/i,
@@ -128,7 +147,7 @@ const SECTOR_LIST = /\b(which|what|list)\b.{0,20}\b(industries|sectors)\b.{0,30}
 
 /**
  * Handles messages that must never depend on a model: security concerns, account problems, requests
- * for help or a person, who we are, the list of sectors and plain greetings. Returns null otherwise.
+ * for help or a person, what the assistant is, who we are, the list of sectors and plain greetings. Returns null otherwise.
  */
 export function routedReply(text: string): Reply | null {
   if (SECURITY.some((pattern) => pattern.test(text))) return SECURITY_REPLY;
@@ -137,6 +156,7 @@ export function routedReply(text: string): Reply | null {
   }
   if (AVAILABILITY.some((pattern) => pattern.test(text))) return INTENT_REPLIES.specialist;
   if (HELP.test(text)) return INTENT_REPLIES.support;
+  if (ASSISTANT.test(text)) return ASSISTANT_REPLY;
   if (COMPANY.test(text)) return COMPANY_REPLY;
   if (SECTOR_LIST.test(text)) return INTENT_REPLIES.industries;
   if (/^\s*(hi|hello|hey|thanks|thank you|good (morning|afternoon|evening))[\s!.]*$/i.test(text)) return GREETING_REPLY;
