@@ -1,0 +1,36 @@
+# Prometheus alert rules. Thresholds are starting points: agree them with whoever is on call.
+# The service must be scraped with job="zoiko-assistant" and the METRICS_TOKEN bearer token.
+groups:
+  - name: zoiko-assistant
+    rules:
+      - alert: AssistantDown
+        expr: up{job="zoiko-assistant"} == 0
+        for: 2m
+      - alert: RequestNotDelivered
+        expr: assistant_deliveries_failed > 0
+        annotations: { summary: "A consultation request gave up on delivery. See the runbook." }
+      - alert: DeliveryBacklog
+        expr: assistant_deliveries_pending > 5
+        for: 15m
+      - alert: AnswerBudgetNearlySpent
+        expr: assistant_answers_used_today > 0.8 * assistant_answers_daily_limit
+      - alert: AnswerErrors
+        expr: increase(assistant_events_total{event="error"}[10m]) > 5
+      - alert: ServerErrors
+        expr: increase(assistant_responses_total{status=~"5.."}[10m]) > 20
+      - alert: ManyRateLimited
+        expr: increase(assistant_events_total{event="rate_limited"}[10m]) > 100
+      - alert: DeletionFailed
+        expr: increase(assistant_events_total{event="ALERT_deletion_failed"}[10m]) > 0
+      - alert: ControlFileInvalid
+        expr: increase(assistant_events_total{event="ALERT_controls_invalid"}[10m]) > 0
+      # Targets from WF-02 and WF-03. Ratify them against the real model before relying on them.
+      - alert: SlowFirstText
+        expr: histogram_quantile(0.95, sum by (le) (rate(assistant_duration_seconds_bucket{stage="first_text"}[15m]))) > 3
+        for: 15m
+      - alert: SlowAnswers
+        expr: histogram_quantile(0.95, sum by (le) (rate(assistant_duration_seconds_bucket{stage="final"}[15m]))) > 20
+        for: 15m
+      - alert: SlowRequestReceipt
+        expr: histogram_quantile(0.95, sum by (le) (rate(assistant_duration_seconds_bucket{stage="intake"}[15m]))) > 2
+        for: 15m

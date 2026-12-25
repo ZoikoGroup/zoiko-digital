@@ -2,6 +2,8 @@
 
 # dependencies
 /node_modules
+/assistant-api/node_modules
+/assistant-api/data
 /.pnp
 .pnp.*
 .yarn/*
