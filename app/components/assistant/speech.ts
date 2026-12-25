@@ -25,6 +25,11 @@ export function stopSpeaking() {
   set(null);
 }
 
+/** Some browsers only let a page speak later if it first spoke during a tap or key press. */
+export function primeSpeech() {
+  if (canSpeak()) window.speechSynthesis.speak(new SpeechSynthesisUtterance(""));
+}
+
 export function speak(id: string, text: string) {
   stopSpeaking();
   // A voice installed on the device is preferred: the text then stays on it.

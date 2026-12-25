@@ -13,7 +13,7 @@ import MessageList from "./MessageList";
 import RetryCountdown from "./RetryCountdown";
 import SupportTriage from "./SupportTriage";
 import type { Problem } from "./state";
-import { canSpeak, speak, spokenText, stopSpeaking, useCanSpeak } from "./speech";
+import { canSpeak, primeSpeech, speak, spokenText, stopSpeaking, useCanSpeak } from "./speech";
 import { useConsultation } from "./useConsultation";
 import { useConversation, type Deletion } from "./useConversation";
 import { useIsMobile, useModalOnMobile } from "./useDialogBehavior";
@@ -54,7 +54,10 @@ export default function AssistantPanel({ open, onMinimize, onClose }: Props) {
   const [confirming, setConfirming] = useState<"reset" | "end" | "delete" | null>(null);
   const [screen, setScreen] = useState<Screen | null>(null);
   const [atBottom, setAtBottom] = useState(true);
-  /** Off until the visitor asks: sound should never start by itself. */
+  /** A question asked by voice is answered aloud. */
+  const dictated = useRef(false);
+  const answerAloud = useRef(false);
+  /** Off until the visitor asks: typed questions never make a sound by themselves. */
   const [readAloud, setReadAloud] = useState(false);
   const speechAvailable = useCanSpeak();
   /** Existing-client triage stays mounted once opened, so leaving it doesn't lose what was entered. */
@@ -91,7 +94,9 @@ export default function AssistantPanel({ open, onMinimize, onClose }: Props) {
   useEffect(() => {
     if (lastTurn?.role !== "assistant" || announced.current === lastTurn.id) return;
     announced.current = lastTurn.id;
-    if (readAloud && open && inChat && canSpeak()) speak(lastTurn.id, spokenText(lastTurn.reply));
+    const wanted = readAloud || answerAloud.current;
+    answerAloud.current = false;
+    if (wanted && open && inChat && canSpeak()) speak(lastTurn.id, spokenText(lastTurn.reply));
   }, [lastTurn, readAloud, open, inChat]);
 
   // Desktop goes straight to typing; on touch screens don't force the keyboard open.
@@ -154,6 +159,12 @@ export default function AssistantPanel({ open, onMinimize, onClose }: Props) {
   function sendDraft() {
     const text = draft.trim();
     following.current = true;
+    answerAloud.current = dictated.current;
+    dictated.current = false;
+    if (answerAloud.current) {
+      stopSpeaking();
+      primeSpeech();
+    }
     submit({ text }, text);
     setDraft("");
     inputRef.current?.focus();
@@ -479,10 +490,23 @@ export default function AssistantPanel({ open, onMinimize, onClose }: Props) {
           value={draft}
           pending={pending}
           blocked={rateLimited || !online}
-          onChange={setDraft}
+          onChange={(value) => {
+            if (!value) dictated.current = false;
+            setDraft(value);
+          }}
           onSend={sendDraft}
           onStop={cancel}
-          voice={voiceEnabled ? { active: open && inChat, ensureSession: conversation.ensureSession } : undefined}
+          voice={
+            voiceEnabled
+              ? {
+                  active: open && inChat,
+                  ensureSession: conversation.ensureSession,
+                  onDictate: () => {
+                    dictated.current = true;
+                  },
+                }
+              : undefined
+          }
         />
         <p id="zoiko-assistant-disclaimer" className="mt-2 text-center text-[0.6875rem] leading-4 text-slate-600">
           AI can make mistakes. Don’t share passwords or confidential information.{" "}

@@ -14,7 +14,12 @@ interface Props {
   onSend: () => void;
   onStop: () => void;
   /** Shown when recordings can be turned into text. */
-  voice?: { active: boolean; ensureSession: () => Promise<string> };
+  voice?: {
+    active: boolean;
+    ensureSession: () => Promise<string>;
+    /** Speech has just been written into the box. */
+    onDictate: () => void;
+  };
 }
 
 export default function Composer({ inputRef, value, pending, blocked, onChange, onSend, onStop, voice }: Props) {
@@ -37,10 +42,12 @@ export default function Composer({ inputRef, value, pending, blocked, onChange, 
     >
       {voice && (
         <VoiceButton
-          {...voice}
+          active={voice.active}
+          ensureSession={voice.ensureSession}
           disabled={blocked}
           draft={value}
           onDraft={(text) => {
+            voice.onDictate();
             onChange(text);
             // Keep the newest words in view as a long message grows.
             requestAnimationFrame(() => {

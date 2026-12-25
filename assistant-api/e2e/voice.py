@@ -87,15 +87,22 @@ with sync_playwright() as p:
 
         def listen():
             box.press("Enter")
-            expect(btn("Listen")).to_be_visible(timeout=20000)
+            # It was asked by voice, so the answer is read without being asked.
+            expect(btn("Stop reading")).to_be_visible(timeout=20000)
+            assert "[Stand-in answer]" in page.evaluate("window.__said.join(' ')")
             expect(d.get_by_text("Check the text, then send it.")).to_have_count(0)
-            assert page.evaluate("window.__said.length") == 0, "nothing plays without being asked"
-            btn("Listen").click()
+            btn("Stop reading").click()
+            page.evaluate("window.__said.length = 0")
+            box.fill("Do you offer cloud services?")
+            box.press("Enter")
+            expect(d.get_by_role("button", name="Listen", exact=True)).to_have_count(2, timeout=20000)
+            assert page.evaluate("window.__said.length") == 0, "nothing plays for a typed question"
+            btn("Listen").first.click()
             assert "[Stand-in answer]" in page.evaluate("window.__said.join(' ')")
             audit("reading")
             btn("Stop reading").click()
-            expect(btn("Listen")).to_be_visible()
-        check(f"{width}: an answer is read only when asked, and can be stopped", listen)
+            expect(btn("Listen")).to_have_count(2)
+        check(f"{width}: voice questions are answered aloud; typed ones only on request", listen)
 
         def auto():
             btn("More options").click()
@@ -168,7 +175,9 @@ with sync_playwright() as p:
         check(f"{width}: sending while listening stops it and the box stays empty", edited)
 
         def closed():
-            expect(btn("Listen")).to_be_visible(timeout=20000)
+            # The question was spoken, so its answer is read aloud.
+            expect(btn("Stop reading")).to_be_visible(timeout=20000)
+            assert "[Stand-in answer]" in page.evaluate("window.__said.join(' ')")
             btn("Start voice input").click()
             btn("Minimize assistant").click()
             page.wait_for_function("window.__rec.open === false")

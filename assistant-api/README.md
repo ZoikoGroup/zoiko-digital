@@ -176,7 +176,8 @@ This API stores and logs no audio or text from voice input. The button is shown 
 Groq). Browsers only allow the microphone over HTTPS (or on localhost), and the site must not send a
 `Permissions-Policy` that blocks it.
 
-**Speaker:** answers are read with the browser's own voice. Nothing is sent to this API.
+**Speaker:** a question asked with the microphone is answered aloud; typed ones only if the visitor turns that on or
+presses Listen. Answers are read with the browser's own voice. Nothing is sent to this API.
 
 ## Data
 
