@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "assistant:api": "npm --prefix assistant-api run dev",
+    "assistant:knowledge": "npm --prefix assistant-api run knowledge",
+    "assistant:requests": "npm --prefix assistant-api run requests --",
+    "assistant:test": "node --test \"assistant-api/test/*.test.ts\"",
+    "assistant:e2e": "python assistant-api/e2e/run.py"
   },
   "dependencies": {
     "lucide-react": "^1.18.0",

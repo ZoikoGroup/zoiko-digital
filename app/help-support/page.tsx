@@ -1,14 +1,29 @@
-import { Metadata } from "next";
-import HelpCenter from "../resources/help-center/HelpCenter";
+import type { Metadata } from "next";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import HelpSupportClient from "./components/HelpSupportClient";
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-jakarta",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-inter",
+});
 
 export const metadata: Metadata = {
-    title: "Customer Help & Support Center | Zoiko Digital",
-    description:
-        "Visit Zoiko Digital help & support center for customer assistance, useful resources, and quick solutions to help you find answers and resolve challenges.",
+  title: "Help & Support Center | Zoiko Digital",
+  description:
+    "Find support guidance for your Zoiko Digital service, or contact our team for help with an issue.",
 };
 
-export default function(){
-  return(
-    <HelpCenter/>
-  )
+export default function HelpSupportPage() {
+  return (
+    <div className={`${plusJakartaSans.variable} ${inter.variable}`}>
+      <HelpSupportClient />
+    </div>
+  );
 }
