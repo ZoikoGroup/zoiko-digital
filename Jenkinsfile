@@ -21,7 +21,7 @@ pipeline {
           else                                npm install
           fi
 
-          npm run build
+          NEXT_PUBLIC_ASSISTANT_ENABLED=true npm run build
 
           rm -rf site_output
           for d in out dist build; do
