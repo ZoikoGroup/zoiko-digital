@@ -21,11 +21,12 @@ Remove a setting to return to its default. A mistake in the file keeps the last 
 `ALERT_controls_invalid`: check the log after every change for `controls_changed`.
 
 **Roll back a release:** set `rolloutPercent` to 0, then redeploy the previous image if needed. Removing the widget
-entirely means rebuilding the website with `NEXT_PUBLIC_ASSISTANT_ENABLED=false`.
+entirely means rebuilding the website with no `NEXT_PUBLIC_ASSISTANT_API_URL`, which switches it to the
+in-browser mode, or removing `AssistantLauncher` from `app/layout.tsx`.
 
 ## Releasing
 
-Build the website with `NEXT_PUBLIC_ASSISTANT_ENABLED=true`, and set `ASSISTANT_ROLLOUT_PERCENT=0` on the API.
+Build the website with `NEXT_PUBLIC_ASSISTANT_API_URL=/api/v1/public-assistant`, and set `ASSISTANT_ROLLOUT_PERCENT=0` on the API.
 
 | Stage | Setting | Move on when |
 |---|---|---|

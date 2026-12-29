@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LoaderCircle, Mic, Square } from "lucide-react";
 import { AUDIO_TYPES, MAX_MESSAGE_LENGTH, MAX_RECORDING_SECONDS } from "../../../shared/assistant/catalog";
 import { transcribe } from "./api";
+import { IN_BROWSER } from "./settings";
 import { stopSpeaking } from "./speech";
 
 /** The browser's own speech recognition, which writes words as they are spoken. Not in every browser. */
@@ -22,7 +23,8 @@ type SpeechWindow = { SpeechRecognition?: new () => Recognition; webkitSpeechRec
 
 const recognitionType = () =>
   (window as unknown as SpeechWindow).SpeechRecognition ?? (window as unknown as SpeechWindow).webkitSpeechRecognition;
-const canRecord = () => typeof window.MediaRecorder !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia);
+// A recording needs the API to turn it into text.
+const canRecord = () => !IN_BROWSER && typeof window.MediaRecorder !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia);
 const canDictate = () => Boolean(recognitionType()) || canRecord();
 const joined = (before: string, spoken: string) => `${before} ${spoken}`.trim().slice(0, MAX_MESSAGE_LENGTH);
 

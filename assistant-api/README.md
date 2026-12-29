@@ -4,6 +4,12 @@ Backend for the website chat widget. Quick actions get fixed, approved copy. Typ
 Claude from the website's own pages, with citations. Without model credentials they get a fixed "can't answer yet" reply.
 It also takes consultation requests from the widget's form, stores them, and sends them to your CRM or ticket queue.
 
+## Without this API
+
+The website doesn't need it. Unless `NEXT_PUBLIC_ASSISTANT_API_URL` is set at build time, the chat widget runs in the
+visitor's browser ([`local.ts`](../app/components/assistant/local.ts)): approved replies, sentences quoted from the
+website's pages, and browser voice input. There are no AI answers and no consultation form.
+
 ## Run locally
 
 Needs Node 22.18 or newer (it runs TypeScript directly).
@@ -11,7 +17,7 @@ Needs Node 22.18 or newer (it runs TypeScript directly).
 ```bash
 npm --prefix assistant-api install   # once
 npm run assistant:api                # http://localhost:8787
-npm run dev                          # website, in a second terminal
+NEXT_PUBLIC_ASSISTANT_API_URL=http://localhost:8787/api/v1/public-assistant npm run dev   # website, in a second terminal
 npm run assistant:test               # no credentials or network needed
 ```
 
@@ -34,7 +40,7 @@ npm --prefix assistant-api run eval
 
 ```bash
 npm run assistant:test   # unit and API tests
-npm run assistant:e2e    # browser, accessibility and release checks: website running, port 8787 free
+npm run assistant:e2e    # browser, accessibility and release checks: website running with the API address above, port 8787 free
 ```
 
 The browser checks need Python with Playwright and Google Chrome. Add suite names to run only some, for example
@@ -232,8 +238,7 @@ outcomes, timings, token counts, ratings and request references, never message t
 | `SUPPORT_WEBHOOK_URL`, `SUPPORT_WEBHOOK_SECRET` | API | | Ticketing receiver (required in production) |
 | `METRICS_TOKEN` | API | off | Enables `GET /metrics` (24+ characters in production) |
 | `NEXT_PUBLIC_ASSISTANT_STAGED_RELEASE` | Website build | on | `false` stops the release check on page load |
-| `NEXT_PUBLIC_ASSISTANT_ENABLED` | Website build | on in dev, **off in production** | Show the widget |
-| `NEXT_PUBLIC_ASSISTANT_API_URL` | Website build | `/api/v1/public-assistant` | API address |
+| `NEXT_PUBLIC_ASSISTANT_API_URL` | Website build | none: runs in the browser | API address |
 
 ## Endpoints
 
@@ -274,4 +279,4 @@ Content, quick actions and allowed destinations live in [`shared/assistant/catal
 6. For consultations: set `CRM_WEBHOOK_URL`, `CRM_WEBHOOK_SECRET` and `INTAKE_ENCRYPTION_KEY`
    (`node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`), put `INTAKE_DATABASE` on a
    persistent disk, agree a retention period, and check that a test request reaches a person.
-7. Build the website with `NEXT_PUBLIC_ASSISTANT_ENABLED=true`.
+7. Build the website with `NEXT_PUBLIC_ASSISTANT_API_URL=/api/v1/public-assistant`.

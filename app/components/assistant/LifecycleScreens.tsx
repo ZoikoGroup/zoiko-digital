@@ -3,6 +3,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { ArrowLeft, CircleCheck, LoaderCircle, TriangleAlert } from "lucide-react";
 import { CONTACT_EMAIL, ROUTES } from "../../../shared/assistant/catalog";
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "./buttons";
+import { IN_BROWSER } from "./settings";
 import type { Deletion } from "./useConversation";
 
 /** A screen that replaces the conversation. Its heading takes focus, so it is announced. */
@@ -36,10 +37,20 @@ export function PrivacyControls(props: {
         <ArrowLeft aria-hidden="true" className="rtl:rotate-180 size-4" /> Back to conversation
       </button>
       <ul className="list-disc space-y-1 ps-5 text-slate-700">
-        <li>Your chat is held in our server’s memory and dropped after 30 minutes without activity. It isn’t saved in this browser.</li>
-        {props.answersEnabled && <li>Typed questions are processed by a third-party AI service.</li>}
-        <li>Consultation requests you send, and answers you share for review, are stored separately.</li>
-        <li>This assistant doesn’t use analytics or advertising cookies. It uses one cookie to keep your session secure.</li>
+        {IN_BROWSER ? (
+          <>
+            <li>Your chat stays in this page. It isn’t sent to our servers or saved in this browser.</li>
+            <li>If you use the microphone, your browser’s speech service turns your voice into text.</li>
+            <li>This assistant doesn’t use cookies.</li>
+          </>
+        ) : (
+          <>
+            <li>Your chat is held in our server’s memory and dropped after 30 minutes without activity. It isn’t saved in this browser.</li>
+            {props.answersEnabled && <li>Typed questions are processed by a third-party AI service.</li>}
+            <li>Consultation requests you send, and answers you share for review, are stored separately.</li>
+            <li>This assistant doesn’t use analytics or advertising cookies. It uses one cookie to keep your session secure.</li>
+          </>
+        )}
       </ul>
       <div className="mt-4 flex flex-col gap-2">
         <Link href={ROUTES.privacy} className={SECONDARY_BUTTON} onClick={props.onNavigate}>
@@ -119,7 +130,8 @@ export function DeletionScreen({ result, onRetry, ...leave }: Leave & { result: 
       title={deleted ? "Conversation deleted" : "Nothing left to delete"}
       icon={<CircleCheck aria-hidden="true" className="mb-3 size-10 text-[#0E9F9A]" />}
     >
-      {result.status === "completed" && (
+      {result.status === "completed" && IN_BROWSER && <p>This chat was only in this page, and it has been cleared.</p>}
+      {result.status === "completed" && !IN_BROWSER && (
         <>
           <p>Our server has deleted this chat and any answers you shared from it for review.</p>
           <p className="mt-2 break-all text-slate-600">

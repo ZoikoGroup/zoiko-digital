@@ -23,7 +23,7 @@ import type {
   SupportEvent,
   Symptom,
 } from "../../../shared/assistant/support";
-import { API_BASE_URL } from "./settings";
+import { API_BASE_URL, IN_BROWSER } from "./settings";
 
 const TIMEOUT_MS = 15_000;
 /** Longer than the server's answer timeout, so the server gets to report it. */
@@ -102,9 +102,13 @@ function request<T>(path: string, signal?: AbortSignal, body?: object, method?: 
 const sessionPath = (sessionId: string, resource = "") =>
   `/sessions/${encodeURIComponent(sessionId)}${resource && `/${resource}`}`;
 
-export const fetchConfig = (signal?: AbortSignal) => request<ConfigResponse>("/config", signal);
+const local = () => import("./local");
 
-export const createSession = (signal?: AbortSignal) => request<SessionResponse>("/sessions", signal, {});
+export const fetchConfig = async (signal?: AbortSignal) =>
+  IN_BROWSER ? (await local()).config : request<ConfigResponse>("/config", signal);
+
+export const createSession = async (signal?: AbortSignal): Promise<SessionResponse> =>
+  IN_BROWSER ? { sessionId: "browser", expiresAt: "" } : request<SessionResponse>("/sessions", signal, {});
 
 export const sendFeedback = (sessionId: string, messageId: string, feedback: FeedbackRequest) =>
   request<void>(sessionPath(sessionId, `messages/${messageId}/feedback`), undefined, feedback, "PUT");
@@ -114,18 +118,24 @@ export const fetchSnapshot = (sessionId: string) => request<SnapshotResponse>(se
 export const stopMessage = (sessionId: string, clientMessageId: string) =>
   request<StopResponse>(sessionPath(sessionId, `messages/${clientMessageId}/stop`), undefined, {});
 
-export const endSession = (sessionId: string) => request<EndResponse>(sessionPath(sessionId, "end"), undefined, {});
+export const endSession = async (sessionId: string) =>
+  IN_BROWSER ? undefined : request<EndResponse>(sessionPath(sessionId, "end"), undefined, {});
 
-export const deleteSession = (sessionId: string) =>
-  request<DeletionResponse>(sessionPath(sessionId), undefined, {}, "DELETE");
+export const deleteSession = async (sessionId: string) =>
+  IN_BROWSER ? { receipt: "" } : request<DeletionResponse>(sessionPath(sessionId), undefined, {}, "DELETE");
 
-export const fetchStatus = (serviceId: ServiceId) => request<PublicStatus>(`/public-status?serviceId=${serviceId}`);
+export const fetchStatus = async (serviceId: ServiceId): Promise<PublicStatus> =>
+  IN_BROWSER
+    ? { serviceId, state: "unknown", freshness: "unavailable", incidents: [] }
+    : request<PublicStatus>(`/public-status?serviceId=${serviceId}`);
 
-export const fetchGuides = (serviceId: ServiceId, symptom: Symptom) =>
-  request<{ guides: Guide[] }>(`/support-guidance?serviceId=${serviceId}&symptom=${symptom}`);
+export const fetchGuides = async (serviceId: ServiceId, symptom: Symptom) =>
+  IN_BROWSER
+    ? { guides: [] as Guide[] }
+    : request<{ guides: Guide[] }>(`/support-guidance?serviceId=${serviceId}&symptom=${symptom}`);
 
-export const sendSupportEvent = (sessionId: string, event: SupportEvent) =>
-  request<void>(sessionPath(sessionId, "support-events"), undefined, { event });
+export const sendSupportEvent = async (sessionId: string, event: SupportEvent) =>
+  IN_BROWSER ? undefined : request<void>(sessionPath(sessionId, "support-events"), undefined, { event });
 
 export const createHandoff = (sessionId: string, handoff: HandoffRequest) =>
   request<HandoffResponse>(sessionPath(sessionId, "support-handoffs"), undefined, handoff);
@@ -153,6 +163,15 @@ export function streamMessage(
   onDelta: (text: string) => void,
   signal: AbortSignal,
 ): Promise<FinalEvent> {
+  if (IN_BROWSER) {
+    return local().then(({ answer }) => ({
+      type: "final",
+      requestId: message.clientMessageId,
+      sequence: 1,
+      messageId: message.clientMessageId,
+      ...answer(message),
+    }));
+  }
   return withTimeout(STREAM_IDLE_MS, signal, async (combined, keepAlive) => {
     const response = await fetch(`${API_BASE_URL}${sessionPath(sessionId, "messages")}`, write(message, combined));
     if (!response.ok || !response.body) throw await toApiError(response);

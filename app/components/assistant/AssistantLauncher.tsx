@@ -8,7 +8,7 @@ import { fetchConfig } from "./api";
 import AssistantAvatar from "./AssistantAvatar";
 import styles from "./AssistantLauncher.module.css";
 import { isVisibleHere } from "./rollout";
-import { ASSISTANT_ENABLED, STAGED_RELEASE } from "./settings";
+import { STAGED_RELEASE } from "./settings";
 
 const loadPanel = () => import("./AssistantPanel");
 // The panel is only downloaded when a visitor shows interest, so pages stay fast.
@@ -27,7 +27,7 @@ export default function AssistantLauncher() {
 
   // Wait to hear how widely the assistant is released, so the button never appears and then vanishes.
   useEffect(() => {
-    if (!ASSISTANT_ENABLED || !STAGED_RELEASE) return;
+    if (!STAGED_RELEASE) return;
     let gone = false;
     // If the service can't be reached, still show it: the panel then offers ways to contact the team.
     const decide = (show: boolean) => !gone && setOffered(show);
@@ -47,7 +47,7 @@ export default function AssistantLauncher() {
     }
   }, [view]);
 
-  if (!ASSISTANT_ENABLED || !offered) return null;
+  if (!offered) return null;
 
   function hide(next: "closed" | "minimized") {
     restoreFocus.current = true;
